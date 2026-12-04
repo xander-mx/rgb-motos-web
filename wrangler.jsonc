@@ -1,0 +1,8 @@
+{
+  "name": "rgb-motos-web",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./dist/rgb-motos-web/browser",
+    "not_found_handling": "single-page-application"
+  }
+}
