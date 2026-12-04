@@ -1,0 +1,214 @@
+
+<div class="pos-page">
+
+  @if (loading()) {
+
+    <div class="pos-message" role="status">
+      Cargando catálogo...
+    </div>
+
+  } @else if (loadError(); as error) {
+
+    <div class="pos-message" role="alert">
+
+      <p>{{ error }}</p>
+
+      <button
+        type="button"
+        (click)="loadData()">
+
+        Reintentar
+
+      </button>
+
+    </div>
+
+  } @else {
+
+    <div
+      class="pos-workspace"
+      [class.show-cart]="mobileView() === 'cart'">
+
+      <app-pos-catalog
+        class="pos-catalog"
+        [disabled]="posInteractionBlocked()"
+        (productAdded)="onProductAdded($event)"
+      />
+
+      <app-pos-cart
+        class="pos-cart"
+        [disabled]="posInteractionBlocked()"
+        (checkoutRequested)="onCheckoutRequested()"
+        (cancelRequested)="onCancelRequested()"
+        (quantityConfirmed)="focusCatalog()"
+      />
+
+    </div>
+
+    <div class="mobile-sale-bar">
+      <div class="mobile-sale-summary">
+        <span>
+          {{ cartService.itemCount() }} partidas
+        </span>
+
+        <strong>
+          @if (cartService.total() !== null) {
+            {{ cartService.total() | currency:'MXN':'$':'1.2-2' }}
+          } @else {
+            —
+          }
+        </strong>
+      </div>
+
+      <button
+        type="button"
+        [disabled]="posInteractionBlocked()"
+        (click)="toggleMobileView()">
+
+        {{ mobileView() === 'catalog'
+        ? 'Ver venta'
+        : 'Ver catálogo' }}
+
+      </button>
+
+    </div>
+
+  }
+
+</div>
+
+<p-confirm-dialog
+  key="cancel-pos-sale"
+  [closable]="false"
+  [closeOnEscape]="true"
+  [dismissableMask]="false"
+  [blockScroll]="true"
+  defaultFocus="none"
+  [style]="{
+    width: '460px',
+    maxWidth: 'calc(100vw - 24px)'
+  }"
+  (onHide)="cancelConfirmationVisible.set(false)">
+
+  <ng-template
+    #headless
+    let-message
+    let-onAccept="onAccept"
+    let-onReject="onReject">
+
+    <div class="cancel-dialog">
+
+      <div class="cancel-dialog-header">
+
+        <div class="cancel-dialog-icon">
+
+          <svg lucideTriangleExclamationPoint></svg>
+
+        </div>
+
+        <div class="cancel-dialog-heading">
+
+          <h2>{{ message.header }}</h2>
+
+          <p>{{ message.message }}</p>
+
+        </div>
+
+        <button
+          type="button"
+          class="cancel-dialog-close"
+          aria-label="Cerrar confirmación"
+          (click)="onReject()">
+
+          <svg lucideX></svg>
+
+        </button>
+
+      </div>
+
+      <div class="cancel-dialog-summary">
+
+        <div class="cancel-summary-row">
+
+          <span>Partidas de venta</span>
+
+          <strong>{{ cartService.itemCount() }}</strong>
+
+        </div>
+
+        <div class="cancel-summary-row">
+
+          <span>Total de la venta</span>
+
+          @if (cartService.total() !== null) {
+
+            <strong>
+              {{ cartService.total() | currency:'MXN':'$':'1.2-2' }}
+            </strong>
+
+          } @else {
+
+            <strong>—</strong>
+
+          }
+
+        </div>
+
+      </div>
+
+      <p class="cancel-dialog-description">
+
+        Se eliminarán las partidas y observaciones
+        capturadas. Las existencias del inventario
+        no serán modificadas.
+
+      </p>
+
+      <div class="cancel-dialog-actions">
+
+        <button
+          type="button"
+          pButton
+          severity="secondary"
+          [outlined]="true"
+          (click)="onReject()">
+
+          Continuar venta
+
+        </button>
+
+        <button
+          type="button"
+          pButton
+          severity="danger"
+          (click)="onAccept()">
+
+          Cancelar venta
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </ng-template>
+
+</p-confirm-dialog>
+
+<app-pos-payment-dialog
+  [visible]="paymentDialogVisible()"
+  [total]="cartService.total()"
+  [itemCount]="cartService.itemCount()"
+  [processing]="paymentProcessing()"
+  [error]="paymentError()"
+  (closeRequested)="onPaymentCloseRequested()"
+  (paymentConfirmed)="onPaymentConfirmed($event)"
+  (dialogHidden)="onPaymentDialogHidden()"
+/>
+
+<app-pos-sale-success-dialog
+  [visible]="saleSuccessVisible()"
+  [sale]="lastCompletedSale()"
+  (newSaleRequested)="onNewSaleRequested()"
+  (dialogHidden)="onSaleSuccessHidden()"
+/>

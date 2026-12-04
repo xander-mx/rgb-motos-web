@@ -1,0 +1,365 @@
+<section class="movements-section">
+
+  <!-- Buscador y filtros -->
+
+  <div class="movements-toolbar">
+
+    <div class="search-field">
+
+      <svg lucideSearch [size]="19"></svg>
+
+      <input
+        pInputText
+        type="search"
+        aria-label="Buscar movimientos"
+        placeholder="Buscar producto, proveedor o referencia..."
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+
+    </div>
+
+    <div class="filter-group">
+
+      <p-select
+        class="type-select"
+        ariaLabel="Tipo de movimiento"
+        [options]="typeOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="typeFilter()"
+        (ngModelChange)="typeFilter.set($event)"
+      />
+
+      <p-select
+        class="date-select"
+        ariaLabel="Fecha del movimiento"
+        [options]="dateOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="dateFilter()"
+        (ngModelChange)="dateFilter.set($event)"
+      />
+
+      <p-button
+        icon="pi pi-filter-slash"
+        severity="secondary"
+        ariaLabel="Limpiar filtros"
+        title="Limpiar filtros"
+        [outlined]="true"
+        (onClick)="clearFilters()"
+      />
+
+    </div>
+
+  </div>
+
+  @if (filteredMovements().length === 0) {
+
+    <!-- Estado vacío -->
+
+    <div class="empty-state">
+
+      <div class="empty-icon">
+
+        <svg
+          lucideRotateCcwClock
+          [size]="34"
+        ></svg>
+
+      </div>
+
+      @if (total() === 0) {
+
+        <h3>No hay movimientos registrados</h3>
+
+        <p>
+          Las entradas, salidas y ajustes de mercancía
+          aparecerán en este historial.
+        </p>
+
+      } @else {
+
+        <h3>No se encontraron movimientos</h3>
+
+        <p>
+          Modifica los filtros o intenta buscar
+          con otros términos.
+        </p>
+
+        <p-button
+          label="Limpiar filtros"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="clearFilters()"
+        />
+
+      }
+
+    </div>
+
+  } @else {
+
+    <!-- Escritorio -->
+
+    <div class="desktop-table">
+
+      <p-table
+        [value]="filteredMovements()"
+        dataKey="movement.id"
+        [paginator]="filteredMovements().length > 10"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [scrollable]="true"
+        [tableStyle]="{ 'min-width': '850px' }"
+      >
+
+        <ng-template #header>
+
+          <tr>
+
+            <th>Fecha</th>
+
+            <th>Movimiento</th>
+
+            <th>Proveedor / Referencia</th>
+
+            <th>Productos</th>
+
+            <th>Observaciones</th>
+
+            <th>Acciones</th>
+
+          </tr>
+
+        </ng-template>
+
+        <ng-template #body let-row>
+
+          <tr>
+
+            <td>
+
+              <div class="date-cell">
+
+                <strong>
+                  {{ row.movement.createdAt | date:'dd/MM/yyyy' }}
+                </strong>
+
+                <span>
+                  {{ row.movement.createdAt | date:'HH:mm' }}
+                </span>
+
+              </div>
+
+            </td>
+
+            <td>
+
+              <p-tag
+                [value]="getMovementLabel(row.movement.type)"
+                [severity]="getMovementSeverity(row.movement.type)"
+              />
+
+            </td>
+
+            <td>
+
+              <div class="reference-cell">
+
+                <strong>
+                  {{ row.supplierName || '—' }}
+                </strong>
+
+                <span>
+                  {{ row.movement.reference || 'Sin referencia' }}
+                </span>
+
+              </div>
+
+            </td>
+
+            <td>
+
+              <div class="product-count">
+
+                <svg lucidePackage [size]="18"></svg>
+
+                <strong>{{ row.productCount }}</strong>
+
+              </div>
+
+            </td>
+
+            <td>
+
+              <span
+                class="notes-preview"
+                [title]="row.movement.notes"
+              >
+
+                {{ row.movement.notes || '—' }}
+
+              </span>
+
+            </td>
+
+            <td>
+
+              <button
+                type="button"
+                class="detail-button"
+                title="Ver detalle del movimiento"
+                aria-label="Ver detalle del movimiento"
+                (click)="openDetails(row)"
+              >
+
+                <svg lucideEye [size]="20"></svg>
+
+              </button>
+
+            </td>
+
+          </tr>
+
+        </ng-template>
+
+      </p-table>
+
+    </div>
+
+    <!-- Celular -->
+
+    <div class="mobile-list">
+
+      @for (
+        row of filteredMovements();
+        track row.movement.id
+        ) {
+
+        <article class="movement-card">
+
+          <div class="movement-card-heading">
+
+            <p-tag
+              [value]="getMovementLabel(row.movement.type)"
+              [severity]="getMovementSeverity(row.movement.type)"
+            />
+
+            <span class="movement-date">
+
+              {{ row.movement.createdAt | date:'dd/MM/yyyy HH:mm' }}
+
+            </span>
+
+          </div>
+
+          <div class="card-information">
+
+            @if (row.supplierName) {
+
+              <div>
+
+                <span>Proveedor</span>
+
+                <strong>{{ row.supplierName }}</strong>
+
+              </div>
+
+            }
+
+            <div>
+
+              <span>Referencia</span>
+
+              <strong>
+                {{ row.movement.reference || 'Sin referencia' }}
+              </strong>
+
+            </div>
+
+            <div>
+
+              <span>Productos</span>
+
+              <strong>{{ row.productCount }}</strong>
+
+            </div>
+
+          </div>
+
+          @if (row.movement.notes) {
+
+            <p class="movement-notes">
+
+              {{ row.movement.notes }}
+
+            </p>
+
+          }
+
+          <p-button
+            class="mobile-detail-button"
+            label="Ver detalle"
+            icon="pi pi-eye"
+            severity="info"
+            [outlined]="true"
+            (onClick)="openDetails(row)"
+          />
+
+        </article>
+
+      }
+
+    </div>
+
+  }
+
+  <div class="movements-footer">
+
+    Mostrando {{ filteredMovements().length }}
+    de {{ total() }} movimientos
+
+  </div>
+
+</section>
+
+<!-- Diálogo de detalle -->
+
+<p-dialog
+  header="Detalle del movimiento"
+  [visible]="detailVisible()"
+  (visibleChange)="onDetailVisibleChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{
+    width: '720px',
+    maxWidth: '95vw'
+  }"
+  [contentStyle]="{
+    maxHeight: '70dvh',
+    overflow: 'auto'
+  }"
+>
+
+  @if (selectedMovement(); as movement) {
+
+    <app-inventory-movement-details
+      [movement]="movement"
+    />
+
+  }
+
+  <ng-template #footer>
+
+    <p-button
+      label="Cerrar"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="onDetailVisibleChange(false)"
+    />
+
+  </ng-template>
+
+</p-dialog>

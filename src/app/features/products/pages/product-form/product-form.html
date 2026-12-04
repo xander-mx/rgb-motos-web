@@ -1,0 +1,835 @@
+<p-toast
+  position="top-right"
+  [breakpoints]="{
+    '767px': {
+      width: 'calc(100% - 24px)',
+      right: '12px',
+      left: '12px'
+    }
+  }"
+></p-toast>
+
+<section class="product-form-page">
+
+  <!-- Encabezado -->
+
+  <div class="page-heading">
+
+    <button
+      type="button"
+      class="back-button"
+      aria-label="Volver al catálogo"
+      title="Volver al catálogo"
+      [disabled]="saving()"
+      (click)="cancel()"
+    >
+      <svg lucideArrowLeft [size]="21"></svg>
+    </button>
+
+    <div class="heading-content">
+
+      <h1>{{ pageTitle() }}</h1>
+
+      <p>
+        {{ isEdit()
+        ? 'Actualiza la información de la refacción.'
+        : 'Registra una nueva refacción o accesorio.' }}
+      </p>
+
+    </div>
+
+  </div>
+
+  @if (loading()) {
+
+    <div class="page-state">
+
+      <i class="pi pi-spin pi-spinner loading-icon"></i>
+
+      <p>Cargando información...</p>
+
+    </div>
+
+  } @else if (loadError()) {
+
+    <div class="page-state">
+
+      <i class="pi pi-exclamation-circle error-icon"></i>
+
+      <h3>No se pudo cargar la información</h3>
+
+      <p>Intenta cargar nuevamente el formulario.</p>
+
+      <p-button
+        label="Reintentar"
+        icon="pi pi-refresh"
+        (onClick)="loadData()"
+      />
+
+    </div>
+
+  } @else {
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="save()"
+      class="product-form"
+      novalidate
+    >
+
+      <div class="form-panel">
+
+        <p-tabs
+          [value]="activeTab()"
+          (valueChange)="onTabChange($event)"
+          [scrollable]="true"
+          [lazy]="false"
+        >
+
+          <!-- Pestañas -->
+
+          <p-tablist>
+
+            <p-tab value="general">
+
+              <div class="tab-label">
+                <svg lucidePackage [size]="18"></svg>
+                <span>General</span>
+              </div>
+
+            </p-tab>
+
+            <p-tab value="identifiers">
+
+              <div class="tab-label">
+                <svg lucideBarcode [size]="18"></svg>
+                <span>Identificadores</span>
+
+                @if (barcodes().length > 0) {
+                  <span class="tab-counter">
+                    {{ barcodes().length }}
+                  </span>
+                }
+
+              </div>
+
+            </p-tab>
+
+            <p-tab value="compatibilities">
+
+              <div class="tab-label">
+
+                <svg lucideBike [size]="18"></svg>
+
+                <span>Compatibilidad</span>
+
+                @if (compatibilities().length > 0) {
+
+                  <span class="tab-counter">
+                    {{ compatibilities().length }}
+                  </span>
+
+                }
+
+              </div>
+
+            </p-tab>
+
+            <p-tab value="suppliers">
+
+              <div class="tab-label">
+
+                <svg lucideTruck [size]="18"></svg>
+
+                <span>Proveedores</span>
+
+                @if (suppliers().length > 0) {
+
+                  <span class="tab-counter">
+                    {{ suppliers().length }}
+                  </span>
+
+                }
+
+              </div>
+
+            </p-tab>
+
+            <p-tab value="inventory">
+
+              <div class="tab-label">
+                <svg lucideWarehouse [size]="18"></svg>
+                <span>Inventario</span>
+              </div>
+
+            </p-tab>
+
+          </p-tablist>
+
+          <p-tabpanels>
+
+            <!-- Información general -->
+
+            <p-tabpanel value="general">
+
+              <section class="tab-section">
+
+                <div class="section-heading">
+
+                  <div class="section-icon">
+                    <svg lucidePackage [size]="23"></svg>
+                  </div>
+
+                  <div>
+
+                    <h2>Información general</h2>
+
+                    <p>
+                      Define las características principales
+                      del producto.
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                  <!-- Nombre -->
+
+                  <div class="form-field full-width">
+
+                    <label for="name">
+                      Nombre del producto
+                      <span class="required-mark">*</span>
+                    </label>
+
+                    <input
+                      pInputText
+                      id="name"
+                      formControlName="name"
+                      placeholder="Ej. Filtro de aceite"
+                      maxlength="150"
+                      [invalid]="isInvalid('name')"
+                    />
+
+                    @if (isInvalid('name')) {
+
+                      <small class="field-error">
+                        Captura un nombre válido.
+                      </small>
+
+                    }
+
+                  </div>
+
+                  <!-- Marca -->
+
+                  <div class="form-field">
+
+                    <label for="brand">
+                      Marca de la refacción
+                    </label>
+
+                    <input
+                      pInputText
+                      id="brand"
+                      formControlName="brand"
+                      placeholder="Ej. Roda"
+                      maxlength="100"
+                    />
+
+                  </div>
+
+                  <!-- Modelo -->
+
+                  <div class="form-field">
+
+                    <label for="model">
+                      Modelo de la refacción
+                    </label>
+
+                    <input
+                      pInputText
+                      id="model"
+                      formControlName="model"
+                      placeholder="Ej. KN-155"
+                      maxlength="100"
+                    />
+
+                  </div>
+
+                  <!-- Categoría -->
+
+                  <div class="form-field">
+
+                    <label for="category">
+                      Categoría
+                      <span class="required-mark">*</span>
+                    </label>
+
+                    <p-select
+                      inputId="category"
+                      formControlName="categoryId"
+                      [options]="categoryOptions"
+                      optionLabel="label"
+                      optionValue="value"
+                      placeholder="Seleccionar categoría"
+                      [filter]="true"
+                      filterPlaceholder="Buscar categoría"
+                      [fluid]="true"
+                      [invalid]="isInvalid('categoryId')"
+                      (onChange)="onCategoryChange($event.value)"
+                    />
+
+                    @if (isInvalid('categoryId')) {
+
+                      <small class="field-error">
+                        Selecciona una categoría.
+                      </small>
+
+                    }
+
+                  </div>
+
+                  <!-- Subcategoría -->
+
+                  <div class="form-field">
+
+                    <label for="subcategory">
+                      Subcategoría
+                    </label>
+
+                    <p-select
+                      inputId="subcategory"
+                      formControlName="subcategoryId"
+                      [options]="subcategoryOptions()"
+                      optionLabel="label"
+                      optionValue="value"
+                      placeholder="Seleccionar subcategoría"
+                      [fluid]="true"
+                      [filter]="true"
+                      [showClear]="true"
+                    />
+
+                    @if (!selectedCategoryId()) {
+
+                      <small class="field-help">
+                        Selecciona primero una categoría.
+                      </small>
+
+                    }
+
+                  </div>
+
+                  <!-- Unidad de venta -->
+
+                  <div class="form-field">
+
+                    <label for="unit">
+                      Unidad de venta
+                      <span class="required-mark">*</span>
+                    </label>
+
+                    <p-select
+                      inputId="unit"
+                      formControlName="unit"
+                      [options]="unitOptions"
+                      optionLabel="label"
+                      optionValue="value"
+                      [fluid]="true"
+                      [invalid]="isInvalid('unit')"
+                    />
+
+                  </div>
+
+                  <!-- Tipo de producto -->
+
+                  <div class="form-field">
+
+                    <label for="type">
+                      Tipo de producto
+                    </label>
+
+                    <p-select
+                      inputId="type"
+                      formControlName="type"
+                      [options]="typeOptions"
+                      optionLabel="label"
+                      optionValue="value"
+                      [fluid]="true"
+                    />
+
+                  </div>
+
+                  <!-- Descripción -->
+
+                  <div class="form-field full-width">
+
+                    <label for="description">
+                      Descripción
+                    </label>
+
+                    <textarea
+                      pTextarea
+                      id="description"
+                      formControlName="description"
+                      placeholder="Características adicionales de la refacción..."
+                      rows="4"
+                      maxlength="1000"
+                    ></textarea>
+
+                    <small class="character-counter">
+
+                      {{ form.controls.description.value.length }}
+                      / 1000 caracteres
+
+                    </small>
+
+                  </div>
+
+                  <!-- Estado -->
+
+                  <div class="status-panel full-width">
+
+                    <div>
+
+                      <label for="active">
+                        Producto activo
+                      </label>
+
+                      <p>
+                        Permite utilizar el producto
+                        en las operaciones del negocio.
+                      </p>
+
+                    </div>
+
+                    <p-toggleswitch
+                      inputId="active"
+                      formControlName="active"
+                    />
+
+                  </div>
+
+                </div>
+
+              </section>
+
+            </p-tabpanel>
+
+            <!-- Identificadores -->
+
+            <p-tabpanel value="identifiers">
+
+              <section class="tab-section">
+
+                <div class="section-heading">
+
+                  <div class="section-icon">
+                    <svg lucideBarcode [size]="23"></svg>
+                  </div>
+
+                  <div>
+
+                    <h2>Identificadores del producto</h2>
+
+                    <p>
+                      Registra las referencias utilizadas
+                      para localizar la refacción.
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                  <div class="form-field">
+
+                    <label for="sku">
+
+                      Código interno (SKU)
+                      <span class="required-mark">*</span>
+
+                    </label>
+
+                    <input
+                      pInputText
+                      id="sku"
+                      formControlName="sku"
+                      placeholder="Ej. RGB-000001"
+                      maxlength="60"
+                      autocomplete="off"
+                      [invalid]="isInvalid('sku')"
+                    />
+
+                    @if (isInvalid('sku')) {
+
+                      <small class="field-error">
+                        Captura un código interno válido.
+                      </small>
+
+                    } @else {
+
+                      <small class="field-help">
+                        Identificador único dentro del negocio.
+                      </small>
+
+                    }
+
+                  </div>
+
+                  <div class="form-field">
+
+                    <label for="manufacturerPartNumber">
+                      Número de parte del fabricante
+                    </label>
+
+                    <input
+                      pInputText
+                      id="manufacturerPartNumber"
+                      formControlName="manufacturerPartNumber"
+                      placeholder="Referencia del fabricante"
+                      maxlength="100"
+                    />
+
+                    <small class="field-help">
+                      Referencia original o comercial de la pieza.
+                    </small>
+
+                  </div>
+
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Aquí integraremos ProductBarcodes -->
+
+                <app-product-barcodes
+                  [(barcodes)]="barcodes"
+                  [productId]="productId()"
+                  [disabled]="saving()"
+                />
+
+              </section>
+
+            </p-tabpanel>
+
+            <!-- Compatibilidades -->
+
+            <p-tabpanel value="compatibilities">
+
+              <section class="tab-section">
+
+                <div class="section-heading">
+
+                  <div class="section-icon">
+                    <svg lucideBike [size]="23"></svg>
+                  </div>
+
+                  <div>
+
+                    <h2>Compatibilidad con motocicletas</h2>
+
+                    <p>
+                      Identifica las motocicletas compatibles
+                      con esta refacción.
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <app-product-compatibilities
+                  [(compatibilities)]="compatibilities"
+                  [disabled]="saving()"
+                />
+
+              </section>
+
+            </p-tabpanel>
+
+            <!-- Proveedores -->
+
+            <p-tabpanel value="suppliers">
+
+              <section class="tab-section">
+
+                <div class="section-heading">
+
+                  <div class="section-icon">
+                    <svg lucideTruck [size]="23"></svg>
+                  </div>
+
+                  <div>
+
+                    <h2>Proveedores asociados</h2>
+
+                    <p>
+                      Administra las referencias y costos
+                      de compra de la refacción.
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <app-product-suppliers
+                  [(suppliers)]="suppliers"
+                  [disabled]="saving()"
+                />
+
+              </section>
+
+            </p-tabpanel>
+
+            <!-- Precio e inventario -->
+
+            <p-tabpanel value="inventory">
+
+              <section class="tab-section">
+
+                <div class="section-heading">
+
+                  <div class="section-icon">
+                    <svg lucideWarehouse [size]="23"></svg>
+                  </div>
+
+                  <div>
+
+                    <h2>Precio e inventario</h2>
+
+                    <p>
+                      Define el precio de venta y el control
+                      de existencias.
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                  <!-- Precio -->
+
+                  <div class="form-field">
+
+                    <label for="salePrice">
+
+                      Precio de venta
+                      <span class="required-mark">*</span>
+
+                    </label>
+
+                    <p-inputnumber
+                      inputId="salePrice"
+                      formControlName="salePrice"
+                      mode="currency"
+                      currency="MXN"
+                      locale="es-MX"
+                      [min]="0"
+                      [minFractionDigits]="2"
+                      [maxFractionDigits]="2"
+                      [fluid]="true"
+                      [invalid]="isInvalid('salePrice')"
+                    />
+
+                    @if (isInvalid('salePrice')) {
+
+                      <small class="field-error">
+
+                        El precio debe ser mayor a cero.
+
+                      </small>
+
+                    }
+
+                  </div>
+
+                  <div class="section-divider full-width"></div>
+
+                  <!-- Existencia -->
+
+                  <div class="form-field">
+
+                    <label for="initialStock">
+
+                      {{ isEdit()
+                      ? 'Existencia actual'
+                      : 'Existencia inicial' }}
+
+                      <span class="required-mark">*</span>
+
+                    </label>
+
+                    <p-inputnumber
+                      inputId="initialStock"
+                      formControlName="initialStock"
+                      [min]="0"
+                      [maxFractionDigits]="quantityDecimals()"
+                      [fluid]="true"
+                      [invalid]="isInvalid('initialStock')"
+                    />
+
+                    <small class="field-help">
+
+                      {{ allowsDecimals()
+                      ? 'Esta unidad permite hasta tres decimales.'
+                      : 'Esta unidad solo permite cantidades enteras.' }}
+
+                    </small>
+
+                    @if (isInvalid('initialStock')) {
+
+                      <small class="field-error">
+                        Captura una existencia válida.
+                      </small>
+
+                    } @else if (isEdit()) {
+
+                      <small class="field-help">
+                        Las existencias se modifican desde inventario.
+                      </small>
+
+                    } @else {
+
+                      <small class="field-help">
+                        Cantidad disponible al registrar el producto.
+                      </small>
+
+                    }
+
+                  </div>
+
+                  <!-- Stock mínimo -->
+
+                  <div class="form-field">
+
+                    <label for="minimumStock">
+
+                      Stock mínimo
+                      <span class="required-mark">*</span>
+
+                    </label>
+
+                    <p-inputnumber
+                      inputId="minimumStock"
+                      formControlName="minimumStock"
+                      [min]="0"
+                      [maxFractionDigits]="quantityDecimals()"
+                      [fluid]="true"
+                      [invalid]="isInvalid('minimumStock')"
+                    />
+
+                    @if (isInvalid('minimumStock')) {
+
+                      <small class="field-error">
+                        Captura una cantidad válida.
+                      </small>
+
+                    } @else {
+
+                      <small class="field-help">
+                        Genera una alerta cuando la existencia
+                        alcance este valor.
+                      </small>
+
+                    }
+
+                  </div>
+
+                  <!-- Ubicación -->
+
+                  <div class="form-field full-width">
+
+                    <label for="location">
+                      Ubicación física
+                    </label>
+
+                    <input
+                      pInputText
+                      id="location"
+                      formControlName="location"
+                      placeholder="Ej. Estante A, cajón 3"
+                      maxlength="150"
+                    />
+
+                    <small class="field-help">
+                      Facilita la localización de la mercancía
+                      dentro del establecimiento.
+                    </small>
+
+                  </div>
+
+                </div>
+
+                <div class="info-panel">
+
+                  <i class="pi pi-info-circle"></i>
+
+                  <p>
+                    Después de registrar el producto,
+                    las existencias se modificarán mediante
+                    movimientos de inventario.
+                  </p>
+
+                </div>
+
+              </section>
+
+            </p-tabpanel>
+
+          </p-tabpanels>
+
+        </p-tabs>
+
+      </div>
+
+      <!-- Acciones generales -->
+
+      <div class="form-footer">
+
+        <p class="required-note">
+
+          Los campos marcados con
+          <span class="required-mark">*</span>
+          son obligatorios.
+
+        </p>
+
+        <div class="form-actions">
+
+          <p-button
+            type="button"
+            label="Cancelar"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="saving()"
+            (onClick)="cancel()"
+          />
+
+          <p-button
+            type="submit"
+            [label]="isEdit()
+              ? 'Guardar cambios'
+              : 'Guardar producto'"
+            [loading]="saving()"
+            [disabled]="saving()"
+          >
+
+            <ng-template #icon>
+              <svg lucideSave [size]="18"></svg>
+            </ng-template>
+
+          </p-button>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  }
+
+</section>

@@ -1,0 +1,363 @@
+
+<section class="cart-panel">
+
+  <header class="cart-header">
+
+    <div class="cart-heading">
+
+      <div class="cart-title">
+
+        <svg lucideShoppingCart></svg>
+
+        <h2>Venta actual</h2>
+
+      </div>
+
+      <div class="cart-header-actions">
+        <span class="quantity-shortcut"
+              title="Editar cantidad del último producto">
+          <kbd>F4</kbd>
+          Cantidad
+        </span>
+
+        <span class="cart-count">
+          {{ itemCount() }} partidas
+        </span>
+      </div>
+
+    </div>
+
+  </header>
+
+  @if (itemCount() > 0) {
+
+    <div class="cart-column-header">
+
+      <span>Producto</span>
+      <span>Precio unit.</span>
+      <span>Cantidad</span>
+      <span>Importe</span>
+      <span></span>
+
+    </div>
+
+  }
+
+  <div
+    #itemsContainer
+    class="cart-items">
+
+    @for (row of rows(); track row.item.product.id) {
+
+      <article
+        class="cart-item"
+        [attr.data-product-id]="row.item.product.id"
+        [class.item-invalid]="row.error !== null"
+        [class.item-highlighted]="highlightedProductId() === row.item.product.id">
+
+        <div class="item-information">
+
+          <span class="item-name">
+            {{ row.item.product.name }}
+          </span>
+
+          <span class="item-subtitle">
+            {{ getProductSubtitle(row) }}
+          </span>
+
+          <div class="item-stock">
+
+            <span
+              [class.stock-unavailable]="row.availableQuantity <= 0">
+
+              {{ row.availableQuantity | number:'1.0-3' }}
+              disponibles
+
+            </span>
+
+            @if (getRemainingQuantity(row) !== null) {
+
+              <span class="stock-separator">·</span>
+
+              <span>
+
+                {{ getRemainingQuantity(row) | number:'1.0-3' }}
+                restantes
+
+              </span>
+
+            }
+
+          </div>
+
+        </div>
+
+        <div class="item-price">
+
+          <span class="mobile-field-label">
+            Precio unitario
+          </span>
+
+          <strong>
+
+            {{ row.item.unitPrice | currency:'MXN':'$':'1.2-2' }}
+
+          </strong>
+
+          <span class="item-unit">
+            {{ getUnitLabel(row) }}
+          </span>
+
+        </div>
+
+        <div class="item-quantity">
+
+          <label
+            class="mobile-field-label"
+            [attr.for]="'cart-quantity-' + row.item.product.id">
+
+            Cantidad
+
+          </label>
+
+          <app-quantity-input
+            [inputId]="'cart-quantity-' + row.item.product.id"
+            [ngModel]="row.item.quantity"
+            (ngModelChange)="updateQuantity(row.item.product.id, $event)"
+            (quantityConfirmed)="onQuantityConfirmed(row.item.product.id)"
+            [maxFractionDigits]="getDecimals(row)"
+            [min]="getDecimals(row) === 0 ? 1 : 0.001"
+            [showButtons]="true"
+            [selectOnFocus]="true"
+            [disabled]="disabled()"
+          />
+
+        </div>
+
+        <div class="item-subtotal">
+
+          <span class="mobile-field-label">
+            Importe
+          </span>
+
+          @if (row.subtotal !== null) {
+
+            <strong>
+
+              {{ row.subtotal | currency:'MXN':'$':'1.2-2' }}
+
+            </strong>
+
+          } @else {
+
+            <strong class="invalid-subtotal">
+              —
+            </strong>
+
+          }
+
+        </div>
+
+        <button
+          type="button"
+          class="remove-item-button"
+          [disabled]="disabled()"
+          [attr.aria-label]="'Eliminar ' + row.item.product.name"
+          title="Eliminar partida"
+          (click)="removeProduct(row.item.product.id)">
+
+          <svg lucideTrash></svg>
+
+        </button>
+
+        @if (row.error; as error) {
+
+          <div class="item-error">
+
+            <svg lucideTriangleExclamationPoint></svg>
+
+            <span>{{ error }}</span>
+
+          </div>
+
+        }
+
+        @if (row.priceChanged) {
+
+          <div class="price-warning">
+
+            <div class="price-warning-information">
+
+              <span>Precio vigente</span>
+
+              <strong>
+
+                {{ getCurrentPrice(row) | currency:'MXN':'$':'1.2-2' }}
+
+              </strong>
+
+            </div>
+
+            <button
+              type="button"
+              class="refresh-price-button"
+              [disabled]="disabled()"
+              (click)="refreshPrice(row.item.product.id)">
+
+              <svg lucideRefreshCw></svg>
+
+              Actualizar precio
+
+            </button>
+
+          </div>
+
+        }
+
+      </article>
+
+    } @empty {
+
+      <div class="cart-empty">
+
+        <div class="empty-icon">
+          <svg lucideShoppingCart></svg>
+        </div>
+
+        <h3>Tu venta está vacía</h3>
+
+        <p>
+          Busca una refacción o escanea
+          su código de barras para comenzar.
+        </p>
+
+      </div>
+
+    }
+
+  </div>
+
+  <footer class="cart-footer">
+
+    <div class="sale-notes">
+
+      <button
+        type="button"
+        class="notes-toggle"
+        [attr.aria-expanded]="notesVisible()"
+        [disabled]="disabled()"
+        (click)="toggleNotes()">
+
+        <span>Observaciones de venta</span>
+
+        @if (cartService.notes().trim()) {
+          <span class="notes-indicator"></span>
+        }
+
+        @if (notesVisible()) {
+          <svg lucideChevronUp></svg>
+        } @else {
+          <svg lucideChevronDown></svg>
+        }
+
+      </button>
+
+      @if (notesVisible()) {
+
+        <textarea
+          aria-label="Observaciones de venta"
+          rows="2"
+          maxlength="1000"
+          placeholder="Observaciones opcionales..."
+          [ngModel]="cartService.notes()"
+          (ngModelChange)="updateNotes($event)"
+          [disabled]="disabled()">
+        </textarea>
+
+      }
+
+    </div>
+
+    @if (cartService.invalidItemCount() > 0) {
+
+      <div class="checkout-warning">
+
+        <svg lucideTriangleExclamationPoint></svg>
+
+        <span>
+
+          Revisa las partidas antes de cobrar.
+
+        </span>
+
+      </div>
+
+    } @else if (total() === null) {
+
+      <div class="checkout-warning">
+
+        <svg lucideTriangleExclamationPoint></svg>
+
+        <span>
+          No se pudo calcular el total de la venta.
+        </span>
+
+      </div>
+
+    }
+
+    <div class="cart-total">
+
+      <span>Total a cobrar</span>
+
+      @if (total() !== null) {
+
+        <strong>
+
+          {{ total() | currency:'MXN':'$':'1.2-2' }}
+
+        </strong>
+
+      } @else {
+
+        <strong>—</strong>
+
+      }
+
+    </div>
+
+    <div class="cart-actions">
+
+      <button
+        type="button"
+        pButton
+        class="checkout-button"
+        [disabled]="!canCheckout()"
+        (click)="requestCheckout()">
+
+        <svg lucideWallet></svg>
+
+        <span>Cobrar</span>
+
+        <kbd>F8</kbd>
+
+      </button>
+
+      <button
+        type="button"
+        pButton
+        severity="secondary"
+        [outlined]="true"
+        class="cancel-sale-button"
+        [disabled]="disabled() || !cartService.hasUnsavedChanges()"
+        (click)="requestCancel()">
+
+        Cancelar venta
+
+      </button>
+
+    </div>
+
+  </footer>
+
+</section>

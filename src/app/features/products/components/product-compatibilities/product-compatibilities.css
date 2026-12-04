@@ -1,0 +1,399 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.compatibilities-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Editor */
+
+.compatibility-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid var(--color-rgb-border);
+  border-radius: 10px;
+}
+
+.compatibility-editor fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.editor-heading h3,
+.list-heading h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-rgb-text);
+}
+
+.editor-heading p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: var(--color-rgb-muted);
+  line-height: 1.5;
+}
+
+/* Campos */
+
+.compatibility-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-rgb-text);
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.form-field input {
+  min-height: 42px;
+}
+
+.form-field textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.form-field p-inputnumber {
+  display: block;
+  width: 100%;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.required-mark {
+  color: var(--color-rgb-primary);
+}
+
+.field-error {
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Validaciones */
+
+.validation-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Listado */
+
+.list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.compatibility-counter {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  background: #f1f5f9;
+  border-radius: 6px;
+  color: var(--color-rgb-muted);
+  font-size: 11px;
+}
+
+.compatibility-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compatibility-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-rgb-border);
+  border-radius: 9px;
+  background: var(--color-rgb-surface);
+}
+
+.compatibility-item.editing {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.motorcycle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  color: #64748b;
+}
+
+.motorcycle-information {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.motorcycle-information strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-rgb-text);
+}
+
+.motorcycle-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-rgb-muted);
+}
+
+.detail-separator {
+  color: #94a3b8;
+}
+
+.compatibility-notes {
+  margin: 0;
+  color: var(--color-rgb-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Acciones */
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.action-edit {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.action-remove {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+
+  .action-edit:not(:disabled):hover {
+    background: #dbeafe;
+  }
+
+  .action-remove:not(:disabled):hover {
+    background: #fee2e2;
+  }
+
+}
+
+/* Estado vacío */
+
+.empty-compatibilities {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  min-height: 160px;
+  border: 1px dashed var(--color-rgb-border);
+  background: #f8fafc;
+  border-radius: 9px;
+  text-align: center;
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background: #f1f5f9;
+  color: #94a3b8;
+  border-radius: 10px;
+}
+
+.empty-compatibilities h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-rgb-text);
+}
+
+.empty-compatibilities p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-rgb-muted);
+  line-height: 1.5;
+}
+
+/* Información */
+
+.compatibility-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #dbeafe;
+  background: #eff6ff;
+  color: #1e40af;
+  border-radius: 8px;
+}
+
+.compatibility-info svg {
+  flex-shrink: 0;
+}
+
+.compatibility-info p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Tablet */
+
+@media (max-width: 1023px) {
+
+  .compatibility-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+/* Celular */
+
+@media (max-width: 767px) {
+
+  .compatibility-editor {
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .compatibility-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .form-field input,
+  .form-field textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .editor-actions {
+    flex-direction: column;
+  }
+
+  .editor-actions p-button {
+    width: 100%;
+  }
+
+  .compatibility-item {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .motorcycle-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .motorcycle-information {
+    flex: 1 1 calc(100% - 46px);
+  }
+
+  .item-actions {
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-rgb-border);
+  }
+
+  .list-heading {
+    flex-wrap: wrap;
+  }
+
+}
+
+@media (pointer: coarse) {
+
+  .action-button {
+    width: 44px;
+    height: 44px;
+  }
+
+}

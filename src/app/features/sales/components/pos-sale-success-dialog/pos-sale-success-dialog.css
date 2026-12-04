@@ -1,0 +1,301 @@
+
+:host {
+  display: block;
+}
+
+/* Contenido */
+
+.success-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  min-width: 0;
+}
+
+/* Encabezado de confirmación */
+
+.success-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  text-align: center;
+}
+
+.success-icon {
+  display: grid;
+  place-items: center;
+
+  width: 68px;
+  height: 68px;
+
+  border-radius: 50%;
+
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.success-icon svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 2.5;
+}
+
+.success-heading h2 {
+  margin: 0;
+
+  color: var(--color-rgb-text);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.sale-folio {
+  padding: 6px 12px;
+
+  border: 1px solid var(--color-rgb-border);
+  border-radius: 6px;
+
+  background: #f1f5f9;
+  color: var(--color-rgb-text);
+
+  font-size: 0.85rem;
+  font-weight: 650;
+
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.sale-date {
+  color: var(--color-rgb-muted);
+  font-size: 0.75rem;
+}
+
+/* Resumen de la venta */
+
+.sale-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 16px;
+
+  border: 1px solid var(--color-rgb-border);
+  border-radius: 10px;
+
+  background: #f8fafc;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+}
+
+.summary-row > span {
+  color: var(--color-rgb-muted);
+  font-size: 0.85rem;
+}
+
+.summary-row strong {
+  color: var(--color-rgb-text);
+  font-size: 0.9rem;
+  font-weight: 650;
+
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  min-width: 0;
+}
+
+.payment-method-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.payment-method-value svg {
+  width: 20px;
+  height: 20px;
+
+  color: #64748b;
+}
+
+.total-row {
+  padding-top: 14px;
+
+  border-top: 1px solid var(--color-rgb-border);
+}
+
+.total-row > span {
+  color: var(--color-rgb-text);
+  font-weight: 650;
+}
+
+.total-row > strong {
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.reference-row {
+  align-items: flex-start;
+}
+
+.reference-row strong {
+  max-width: 65%;
+}
+
+/* Cambio */
+
+.change-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  padding: 20px 16px;
+
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+
+  background: #f0fdf4;
+  text-align: center;
+}
+
+.change-summary > span {
+  color: #166534;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.change-summary > strong {
+  max-width: 100%;
+
+  color: #15803d;
+  font-size: 2.5rem;
+  font-weight: 750;
+  line-height: 1.2;
+
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.change-summary > small {
+  color: #15803d;
+  font-size: 0.75rem;
+}
+
+/* Confirmación de inventario */
+
+.inventory-confirmation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  color: var(--color-rgb-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.inventory-confirmation svg {
+  flex-shrink: 0;
+
+  width: 17px;
+  height: 17px;
+
+  color: #15803d;
+}
+
+/* Acciones */
+
+.success-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.success-actions button {
+  width: 100%;
+  min-height: 44px;
+
+  justify-content: center;
+}
+
+.success-actions svg {
+  width: 19px;
+  height: 19px;
+}
+
+.new-sale-button {
+  min-height: 48px !important;
+
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.new-sale-button kbd {
+  margin-left: 6px;
+  padding: 2px 6px;
+
+  border: 1px solid currentColor;
+  border-radius: 4px;
+
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-rgb-primary);
+  outline-offset: 3px;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+
+  .success-content {
+    gap: 14px;
+  }
+
+  .success-icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .success-icon svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .success-heading h2 {
+    font-size: 1.05rem;
+  }
+
+  .sale-summary {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .change-summary {
+    padding: 14px;
+  }
+
+  .change-summary > strong {
+    font-size: 2rem;
+  }
+
+}
+
+@media (pointer: coarse) {
+
+  .new-sale-button kbd {
+    display: none;
+  }
+
+}

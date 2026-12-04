@@ -1,0 +1,451 @@
+<section class="kardex-section">
+
+  @if (product(); as currentProduct) {
+
+    <!-- Información del producto -->
+
+    <div class="product-heading">
+
+      <div class="product-avatar">
+
+        <svg lucidePackage [size]="28"></svg>
+
+      </div>
+
+      <div class="product-information">
+
+        <h3>{{ currentProduct.name }}</h3>
+
+        @if (currentProduct.brand || currentProduct.model) {
+
+          <span class="product-brand">
+
+            {{ currentProduct.brand }}
+            {{ currentProduct.model }}
+
+          </span>
+
+        }
+
+        <span class="product-sku">
+
+          {{ currentProduct.sku }} · {{ unitLabel() }}
+
+        </span>
+
+      </div>
+
+      @if (!currentProduct.active) {
+
+        <p-tag
+          value="Inactivo"
+          severity="secondary"
+        />
+
+      }
+
+    </div>
+
+    <!-- Indicadores -->
+
+    <div class="summary-grid">
+
+      <article class="summary-card current-stock">
+
+        <span>Existencia actual</span>
+
+        <strong>
+
+          @if (inventory(); as currentInventory) {
+
+            {{ currentInventory.quantity | number:'1.0-3' }}
+
+          } @else {
+
+            —
+
+          }
+
+        </strong>
+
+        <small>{{ unitLabel() }}</small>
+
+      </article>
+
+      <article class="summary-card entries">
+
+        <span>Incrementos</span>
+
+        <strong>
+
+          +{{ totalEntries() | number:'1.0-3' }}
+
+        </strong>
+
+        <small>{{ unitLabel() }}</small>
+
+      </article>
+
+      <article class="summary-card exits">
+
+        <span>Disminuciones</span>
+
+        <strong>
+
+          −{{ totalExits() | number:'1.0-3' }}
+
+        </strong>
+
+        <small>{{ unitLabel() }}</small>
+
+      </article>
+
+    </div>
+
+    <div class="summary-hint">
+
+      <i class="pi pi-info-circle"></i>
+
+      <span>
+        Los indicadores consideran el historial completo.
+        Los incrementos excluyen el saldo inicial.
+      </span>
+
+    </div>
+
+    <!-- Filtros -->
+
+    <div class="kardex-toolbar">
+
+      <p-select
+        class="type-select"
+        ariaLabel="Filtrar tipo de movimiento"
+        [options]="typeOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="typeFilter()"
+        (ngModelChange)="typeFilter.set($event)"
+      />
+
+      <p-select
+        class="date-select"
+        ariaLabel="Filtrar fecha del movimiento"
+        [options]="dateOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="dateFilter()"
+        (ngModelChange)="dateFilter.set($event)"
+      />
+
+      <p-button
+        icon="pi pi-filter-slash"
+        severity="secondary"
+        ariaLabel="Limpiar filtros"
+        title="Limpiar filtros"
+        [outlined]="true"
+        (onClick)="clearFilters()"
+      />
+
+    </div>
+
+    @if (filteredRows().length === 0) {
+
+      <!-- Estado vacío -->
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+
+          <svg
+            lucideRotateCcwClock
+            [size]="34"
+          ></svg>
+
+        </div>
+
+        @if (totalMovements() === 0) {
+
+          <h3>Sin movimientos registrados</h3>
+
+          <p>
+            Este producto todavía no cuenta con
+            movimientos de inventario.
+          </p>
+
+        } @else {
+
+          <h3>No se encontraron movimientos</h3>
+
+          <p>
+            Modifica los filtros para consultar
+            otros movimientos.
+          </p>
+
+          <p-button
+            label="Limpiar filtros"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="clearFilters()"
+          />
+
+        }
+
+      </div>
+
+    } @else {
+
+      <!-- Tabla de escritorio -->
+
+      <div class="desktop-table">
+
+        <p-table
+          [value]="filteredRows()"
+          dataKey="detail.id"
+          [paginator]="filteredRows().length > 10"
+          [rows]="10"
+          [rowsPerPageOptions]="[10, 25, 50]"
+          [scrollable]="true"
+          [tableStyle]="{ 'min-width': '950px' }"
+        >
+
+          <ng-template #header>
+
+            <tr>
+              <th>Fecha</th>
+              <th>Movimiento</th>
+              <th>Referencia</th>
+              <th class="numeric-column">Anterior</th>
+              <th class="numeric-column">Variación</th>
+              <th class="numeric-column">Saldo</th>
+              <th class="numeric-column">Costo unitario</th>
+              <th class="numeric-column">Precio de venta</th>
+            </tr>
+
+          </ng-template>
+
+          <ng-template #body let-row>
+            <tr>
+              <td>
+                <div class="date-cell">
+                  <strong>
+                    {{ row.movement.createdAt | date:'dd/MM/yyyy' }}
+                  </strong>
+                  <span>
+                    {{ row.movement.createdAt | date:'HH:mm' }}
+                  </span>
+                </div>
+              </td>
+
+              <td>
+                <p-tag
+                  [value]="getMovementLabel(row.movement.type)"
+                  [severity]="getMovementSeverity(row.movement.type)"
+                />
+              </td>
+
+              <td>
+                <div class="reference-cell">
+                  <strong>
+                    {{ row.movement.reference || '—' }}
+                  </strong>
+
+                  @if (row.supplierName) {
+                    <span>{{ row.supplierName }}</span>
+                  }
+
+                  @if (row.movement.notes) {
+                    <span
+                      class="notes-preview"
+                      [title]="row.movement.notes"
+                    >
+                      {{ row.movement.notes }}
+                    </span>
+                  }
+                </div>
+              </td>
+
+              <td class="numeric-column">
+                {{ row.detail.previousQuantity | number:'1.0-3' }}
+              </td>
+
+              <td class="numeric-column">
+                <strong
+                  class="variation"
+                  [class.positive]="row.variation > 0"
+                  [class.negative]="row.variation < 0"
+                >
+                  {{ row.variation > 0 ? '+' : '' }}{{ row.variation | number:'1.0-3' }}
+                </strong>
+              </td>
+
+              <td class="numeric-column">
+                <strong class="balance">
+                  {{ row.detail.resultingQuantity | number:'1.0-3' }}
+                </strong>
+              </td>
+
+              <td class="numeric-column">
+                @if (row.detail.unitCost !== null) {
+                  {{ row.detail.unitCost | currency:'MXN':'$':'1.2-4' }}
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+
+              <td class="numeric-column">
+                @if (row.saleUnitPrice !== null) {
+                  <strong class="sale-unit-price">
+                    {{ row.saleUnitPrice | currency:'MXN':'$':'1.2-2' }}
+                  </strong>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <!-- Tarjetas móviles -->
+
+      <div class="mobile-list">
+
+        @for (row of filteredRows(); track row.detail.id) {
+
+          <article class="movement-card">
+
+            <div class="movement-card-heading">
+
+              <p-tag
+                [value]="getMovementLabel(row.movement.type)"
+                [severity]="getMovementSeverity(row.movement.type)"
+              />
+
+              <span>
+
+                {{ row.movement.createdAt | date:'dd/MM/yyyy HH:mm' }}
+
+              </span>
+
+            </div>
+
+            <div class="quantity-grid">
+
+              <div class="quantity-item">
+
+                <span>Anterior</span>
+
+                <strong>
+
+                  {{ row.detail.previousQuantity | number:'1.0-3' }}
+
+                </strong>
+
+              </div>
+
+              <div class="quantity-item">
+
+                <span>Variación</span>
+
+                <strong
+                  [class.positive]="row.variation > 0"
+                  [class.negative]="row.variation < 0"
+                >
+
+                  {{ row.variation > 0 ? '+' : '' }}{{ row.variation | number:'1.0-3' }}
+
+                </strong>
+
+              </div>
+
+              <div class="quantity-item balance-item">
+
+                <span>Saldo</span>
+
+                <strong>
+
+                  {{ row.detail.resultingQuantity | number:'1.0-3' }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+            <div class="movement-information">
+
+              @if (row.movement.reference) {
+                <div>
+                  <span>Referencia</span>
+                  <strong>
+                    {{ row.movement.reference }}
+                  </strong>
+                </div>
+              }
+
+              @if (row.supplierName) {
+                <div>
+                  <span>Proveedor</span>
+                  <strong>{{ row.supplierName }}</strong>
+                </div>
+              }
+
+              @if (row.detail.unitCost !== null) {
+                <div>
+                  <span>Costo unitario</span>
+                  <strong>
+                    {{ row.detail.unitCost | currency:'MXN':'$':'1.2-4' }}
+                  </strong>
+                </div>
+              }
+
+              @if (row.movement.type === 'sale') {
+                <div>
+                  <span>Precio de venta unitario</span>
+                  <strong class="sale-unit-price">
+                    @if (row.saleUnitPrice !== null) {
+                      {{ row.saleUnitPrice | currency:'MXN':'$':'1.2-2' }}
+                    } @else {
+                      —
+                    }
+                  </strong>
+                </div>
+              }
+
+            </div>
+
+            @if (row.movement.notes) {
+              <p class="movement-notes">
+                {{ row.movement.notes }}
+              </p>
+            }
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+    <div class="kardex-footer">
+
+      Mostrando {{ filteredRows().length }}
+      de {{ totalMovements() }} movimientos
+
+    </div>
+
+  } @else {
+
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg lucidePackage [size]="34"></svg>
+      </div>
+      <h3>Producto no encontrado</h3>
+      <p>
+        No se pudo recuperar la información del producto.
+      </p>
+    </div>
+
+  }
+
+</section>

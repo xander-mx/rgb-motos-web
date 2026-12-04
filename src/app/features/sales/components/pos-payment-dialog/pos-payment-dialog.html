@@ -1,0 +1,325 @@
+
+<p-dialog
+  header="Cobrar venta"
+  (onHide)="onHide()"
+  [visible]="visible()"
+  (visibleChange)="onVisibleChange($event)"
+  [modal]="true"
+  [closable]="!processing()"
+  [closeOnEscape]="!processing()"
+  [dismissableMask]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [blockScroll]="true"
+  appendTo="body"
+  [style]="{
+    width: '500px',
+    maxWidth: 'calc(100vw - 24px)'
+  }">
+
+  <ng-template #header>
+
+    <div class="payment-heading">
+
+      <div class="payment-heading-icon">
+
+        <svg lucideWallet></svg>
+
+      </div>
+
+      <div>
+
+        <h2>Cobrar venta</h2>
+
+        <p>Selecciona y confirma el método de pago</p>
+
+      </div>
+
+    </div>
+
+  </ng-template>
+
+  <div class="payment-content">
+
+    <div class="payment-summary">
+
+      <span>Total a cobrar</span>
+
+      <strong>
+
+        @if (total() !== null) {
+
+          {{ total() | currency:'MXN':'$':'1.2-2' }}
+
+        } @else {
+
+          —
+
+        }
+
+      </strong>
+
+      <small>{{ itemCount() }} partidas</small>
+
+    </div>
+
+    <fieldset class="payment-methods">
+
+      <legend>Método de pago</legend>
+
+      <div class="payment-method-grid">
+
+        <button
+          type="button"
+          class="payment-method"
+          [class.method-selected]="method() === 'cash'"
+          [attr.aria-pressed]="method() === 'cash'"
+          [disabled]="processing()"
+          (click)="selectMethod('cash')">
+
+          <svg lucideBanknote></svg>
+
+          <span>Efectivo</span>
+
+        </button>
+
+        <button
+          type="button"
+          class="payment-method"
+          [class.method-selected]="method() === 'card'"
+          [attr.aria-pressed]="method() === 'card'"
+          [disabled]="processing()"
+          (click)="selectMethod('card')">
+
+          <svg lucideCreditCard></svg>
+
+          <span>Tarjeta</span>
+
+        </button>
+
+        <button
+          type="button"
+          class="payment-method"
+          [class.method-selected]="method() === 'transfer'"
+          [attr.aria-pressed]="method() === 'transfer'"
+          [disabled]="processing()"
+          (click)="selectMethod('transfer')">
+
+          <svg lucideLandmark></svg>
+
+          <span>Transferencia</span>
+
+        </button>
+
+      </div>
+
+    </fieldset>
+
+    @if (method() === 'cash') {
+
+      <div class="received-section">
+
+        <label for="payment-received-amount">
+          Importe recibido
+        </label>
+
+        <div class="received-input">
+
+          <span>$</span>
+
+          <app-quantity-input
+            inputId="payment-received-amount"
+            [ngModel]="receivedAmount()"
+            (ngModelChange)="updateReceivedAmount($event)"
+            [maxFractionDigits]="2"
+            [min]="0"
+            [showButtons]="false"
+            [selectOnFocus]="true"
+            [disabled]="processing()"
+          />
+
+        </div>
+
+        <div class="suggested-amounts">
+
+          <button
+            type="button"
+            class="amount-button"
+            [disabled]="processing() || totalCents() === null"
+            (click)="selectExactAmount()">
+
+            Exacto
+
+          </button>
+
+          @for (amount of suggestedAmounts(); track amount) {
+
+            <button
+              type="button"
+              class="amount-button"
+              [disabled]="processing()"
+              (click)="selectSuggestedAmount(amount)">
+
+              {{ amount | currency:'MXN':'$':'1.0-2' }}
+
+            </button>
+
+          }
+
+        </div>
+
+      </div>
+
+      <div class="change-summary">
+
+        <div class="change-description">
+
+          <strong>Cambio</strong>
+
+          <span>Entregar al cliente</span>
+
+        </div>
+
+        <strong class="change-amount">
+
+          @if (change() !== null) {
+
+            {{ change() | currency:'MXN':'$':'1.2-2' }}
+
+          } @else {
+
+            —
+
+          }
+
+        </strong>
+
+      </div>
+
+    } @else {
+
+      <div class="external-payment-information">
+
+        <svg lucideInfo></svg>
+
+        <div>
+
+          @if (method() === 'card') {
+
+            <strong>Pago mediante terminal</strong>
+
+            <p>
+              Verifica que la terminal haya autorizado
+              el pago antes de confirmar la venta.
+            </p>
+
+          } @else {
+
+            <strong>Pago por transferencia</strong>
+
+            <p>
+              Verifica que el importe haya sido recibido
+              antes de confirmar la venta.
+            </p>
+
+          }
+
+        </div>
+
+      </div>
+
+      <div class="reference-section">
+
+        <label for="payment-reference">
+
+          Referencia del pago
+          <span>(opcional)</span>
+
+        </label>
+
+        <input
+          id="payment-reference"
+          type="text"
+          pInputText
+          maxlength="100"
+          placeholder="Número de operación"
+          [ngModel]="reference()"
+          (ngModelChange)="updateReference($event)"
+          [disabled]="processing()"
+        />
+
+      </div>
+
+    }
+
+    @if (showPaymentError()) {
+
+      <div class="payment-error" role="alert">
+
+        <svg lucideTriangleExclamationPoint></svg>
+
+        <span>{{ paymentError() }}</span>
+
+      </div>
+
+    }
+
+    @if (error(); as registrationError) {
+
+      <div class="payment-error" role="alert">
+
+        <svg lucideTriangleExclamationPoint></svg>
+
+        <span>{{ registrationError }}</span>
+
+      </div>
+
+    }
+
+  </div>
+
+  <ng-template #footer>
+
+    <div class="payment-actions">
+
+      <button
+        type="button"
+        pButton
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="processing()"
+        (click)="requestClose()">
+
+        Volver a la venta
+
+      </button>
+
+      <button
+        type="button"
+        pButton
+        class="confirm-payment-button"
+        [disabled]="!canConfirm()"
+        (click)="confirmPayment()">
+
+        @if (processing()) {
+
+          <i class="pi pi-spin pi-spinner"
+             aria-hidden="true"></i>
+
+          Registrando...
+
+        } @else {
+
+          <svg lucideCircleCheck></svg>
+
+          Confirmar cobro
+
+        }
+
+      </button>
+
+    </div>
+
+  </ng-template>
+
+</p-dialog>

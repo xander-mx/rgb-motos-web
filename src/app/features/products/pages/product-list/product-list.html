@@ -1,0 +1,601 @@
+<p-toast
+  position="top-right"
+  [breakpoints]="{
+    '767px': {
+      width: 'calc(100% - 24px)',
+      right: '12px',
+      left: '12px'
+    }
+  }"
+></p-toast>
+
+<p-confirm-dialog
+  [style]="{
+    width: '420px',
+    maxWidth: 'calc(100vw - 32px)'
+  }"
+></p-confirm-dialog>
+
+<section class="products-page">
+
+  <!-- Encabezado -->
+
+  <div class="page-heading">
+
+    <div>
+      <h1>Productos</h1>
+
+      <p>
+        Administra el catálogo de refacciones y accesorios.
+      </p>
+    </div>
+
+    <p-button
+      label="Nuevo producto"
+      icon="pi pi-plus"
+      class="create-button"
+      [disabled]="
+        pageLoading() ||
+        loadError() ||
+        !productService.initialized()
+      "
+      (onClick)="openCreate()"
+    />
+
+  </div>
+
+  <!-- Indicadores -->
+
+  <div class="summary-grid">
+
+    <article class="summary-card">
+
+      <div class="summary-icon icon-total">
+        <svg lucidePackage [size]="24"></svg>
+      </div>
+
+      <div class="summary-content">
+        <span>Total de productos</span>
+        <strong>{{ productService.total() }}</strong>
+      </div>
+
+    </article>
+
+    <article class="summary-card">
+
+      <div class="summary-icon icon-active">
+        <svg lucideCircleCheck [size]="24"></svg>
+      </div>
+
+      <div class="summary-content">
+        <span>Productos activos</span>
+        <strong>{{ productService.activeCount() }}</strong>
+      </div>
+
+    </article>
+
+    <article class="summary-card">
+
+      <div class="summary-icon icon-warning">
+        <svg
+          lucideTriangleExclamationPoint
+          [size]="24"
+        ></svg>
+      </div>
+
+      <div class="summary-content">
+        <span>Stock bajo</span>
+        <strong>{{ productService.lowStockCount() }}</strong>
+      </div>
+
+    </article>
+
+    <article class="summary-card">
+
+      <div class="summary-icon icon-danger">
+        <svg lucidePackageX [size]="24"></svg>
+      </div>
+
+      <div class="summary-content">
+        <span>Sin existencias</span>
+        <strong>{{ productService.outOfStockCount() }}</strong>
+      </div>
+
+    </article>
+
+  </div>
+
+  <!-- Catálogo -->
+
+  <section class="catalog-panel">
+
+    <!-- Filtros -->
+
+    <div class="catalog-toolbar">
+
+      <div class="search-field">
+
+        <svg lucideSearch [size]="19"></svg>
+
+        <input
+          pInputText
+          type="search"
+          aria-label="Buscar productos"
+          placeholder="Buscar por código, nombre, modelo o motocicleta..."
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+        />
+
+      </div>
+
+      <div class="filter-group">
+
+        <p-select
+          class="category-select"
+          ariaLabel="Filtrar por categoría"
+          [options]="categoryOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="categoryFilter()"
+          (ngModelChange)="categoryFilter.set($event)"
+        />
+
+        <p-select
+          class="status-select"
+          ariaLabel="Filtrar por estado"
+          [options]="statusOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="statusFilter()"
+          (ngModelChange)="statusFilter.set($event)"
+        />
+
+        <p-select
+          class="stock-select"
+          ariaLabel="Filtrar por existencias"
+          [options]="stockOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="stockFilter()"
+          (ngModelChange)="stockFilter.set($event)"
+        />
+
+        <p-button
+          icon="pi pi-filter-slash"
+          severity="secondary"
+          ariaLabel="Limpiar filtros"
+          title="Limpiar filtros"
+          [outlined]="true"
+          (onClick)="clearFilters()"
+        />
+
+      </div>
+
+    </div>
+
+    @if (loadError()) {
+
+      <!-- Error de carga -->
+
+      <div class="empty-state">
+
+        <div class="empty-icon icon-danger">
+          <svg
+            lucideTriangleExclamationPoint
+            [size]="32"
+          ></svg>
+        </div>
+
+        <h3>No se pudo cargar el catálogo</h3>
+
+        <p>
+          Intenta cargar nuevamente la información.
+        </p>
+
+        <p-button
+          label="Reintentar"
+          icon="pi pi-refresh"
+          (onClick)="loadData()"
+        />
+
+      </div>
+
+    } @else if (pageLoading()) {
+
+      <!-- Estado de carga -->
+
+      <div class="empty-state">
+
+        <i class="pi pi-spin pi-spinner loading-icon"></i>
+
+        <p>Cargando productos...</p>
+
+      </div>
+
+    } @else if (filteredProducts().length === 0) {
+
+      <!-- Estado vacío -->
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          <svg lucidePackage [size]="34"></svg>
+        </div>
+
+        @if (productService.total() === 0) {
+
+          <h3>Tu catálogo está vacío</h3>
+
+          <p>
+            Registra tu primera refacción para comenzar
+            a administrar tu inventario.
+          </p>
+
+          <p-button
+            label="Registrar producto"
+            icon="pi pi-plus"
+            [disabled]="!productService.initialized()"
+            (onClick)="openCreate()"
+          />
+
+        } @else {
+
+          <h3>No se encontraron productos</h3>
+
+          <p>
+            Intenta buscar con otros términos
+            o modifica los filtros.
+          </p>
+
+          <p-button
+            label="Limpiar filtros"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="clearFilters()"
+          />
+
+        }
+
+      </div>
+
+    } @else {
+
+      <!-- Tabla de escritorio -->
+
+      <div class="desktop-table">
+
+        <p-table
+          [value]="filteredProducts()"
+          dataKey="id"
+          [paginator]="filteredProducts().length > 10"
+          [rows]="10"
+          [rowsPerPageOptions]="[10, 25, 50]"
+          [scrollable]="true"
+          [tableStyle]="{ 'min-width': '940px' }"
+        >
+
+          <ng-template #header>
+
+            <tr>
+
+              <th pSortableColumn="name">
+                Producto
+                <p-sortIcon field="name" />
+              </th>
+
+              <th>Categoría</th>
+
+              <th pSortableColumn="salePrice">
+                Precio
+                <p-sortIcon field="salePrice" />
+              </th>
+
+              <th>Existencias</th>
+
+              <th>Estado</th>
+
+              <th class="actions-column">
+                Acciones
+              </th>
+
+            </tr>
+
+          </ng-template>
+
+          <ng-template #body let-product>
+
+            <tr>
+
+              <!-- Producto -->
+
+              <td>
+
+                <div class="product-cell">
+
+                  <div class="product-avatar">
+                    <svg lucidePackage [size]="22"></svg>
+                  </div>
+
+                  <div class="product-information">
+
+                    <strong>{{ product.name }}</strong>
+
+                    <span class="product-brand">
+                      {{ product.brand }}
+
+                      @if (product.brand && product.model) {
+                        ·
+                      }
+
+                      {{ product.model }}
+                    </span>
+
+                    <span class="product-sku">
+                      {{ product.sku }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+              </td>
+
+              <!-- Categoría -->
+
+              <td>
+
+                <div class="category-cell">
+
+                  <span>
+                    {{ getCategoryName(product) }}
+                  </span>
+
+                  @if (getSubcategoryName(product)) {
+
+                    <small>
+                      {{ getSubcategoryName(product) }}
+                    </small>
+
+                  }
+
+                </div>
+
+              </td>
+
+              <!-- Precio -->
+
+              <td>
+
+                <strong class="product-price">
+                  {{ product.salePrice | currency:'MXN':'$':'1.2-2' }}
+                </strong>
+
+              </td>
+
+              <!-- Existencias -->
+
+              <td>
+
+                <div class="stock-cell">
+
+                  <strong>
+                    {{ getQuantity(product) ?? '—' }}
+                  </strong>
+
+                  <span class="unit-label">
+                    {{ getUnitLabel(product) }}
+                  </span>
+
+                  <p-tag
+                    [value]="getStockLabel(product)"
+                    [severity]="getStockSeverity(product)"
+                  />
+
+                </div>
+
+              </td>
+
+              <!-- Estado -->
+
+              <td>
+
+                <p-tag
+                  [value]="product.active ? 'Activo' : 'Inactivo'"
+                  [severity]="product.active ? 'success' : 'secondary'"
+                />
+
+              </td>
+
+              <!-- Acciones -->
+
+              <td>
+
+                <div class="row-actions">
+
+                  <button
+                    type="button"
+                    class="action-button action-edit"
+                    title="Editar producto"
+                    aria-label="Editar producto"
+                    [disabled]="saving()"
+                    (click)="openEdit(product)"
+                  >
+                    <svg lucidePencil [size]="18"></svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="action-button"
+                    [class.action-deactivate]="product.active"
+                    [class.action-activate]="!product.active"
+                    [title]="product.active ? 'Desactivar' : 'Activar'"
+                    [attr.aria-label]="
+                      product.active
+                        ? 'Desactivar producto'
+                        : 'Activar producto'
+                    "
+                    [disabled]="saving()"
+                    (click)="confirmStatusChange(product)"
+                  >
+
+                    @if (product.active) {
+
+                      <svg
+                        lucideCircleMinus
+                        [size]="19"
+                      ></svg>
+
+                    } @else {
+
+                      <svg
+                        lucideCircleCheck
+                        [size]="19"
+                      ></svg>
+
+                    }
+
+                  </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          </ng-template>
+
+        </p-table>
+
+      </div>
+
+      <!-- Tarjetas para dispositivos móviles -->
+
+      <div class="mobile-list">
+
+        @for (product of filteredProducts(); track product.id) {
+
+          <article class="product-card">
+
+            <div class="product-card-heading">
+
+              <div class="product-avatar">
+                <svg lucidePackage [size]="23"></svg>
+              </div>
+
+              <div class="product-information">
+
+                <strong>{{ product.name }}</strong>
+
+                <span class="product-brand">
+
+                  {{ product.brand }}
+
+                  @if (product.brand && product.model) {
+                    ·
+                  }
+
+                  {{ product.model }}
+
+                </span>
+
+                <span class="product-sku">
+                  {{ product.sku }}
+                </span>
+
+              </div>
+
+              <p-tag
+                [value]="product.active ? 'Activo' : 'Inactivo'"
+                [severity]="product.active ? 'success' : 'secondary'"
+              />
+
+            </div>
+
+            <div class="mobile-category">
+
+              {{ getCategoryName(product) }}
+
+              @if (getSubcategoryName(product)) {
+
+                / {{ getSubcategoryName(product) }}
+
+              }
+
+            </div>
+
+            <div class="product-card-details">
+
+              <div class="mobile-detail">
+
+                <span>Precio de venta</span>
+
+                <strong class="mobile-price">
+                  {{ product.salePrice | currency:'MXN':'$':'1.2-2' }}
+                </strong>
+
+              </div>
+
+              <div class="mobile-detail">
+
+                <span>Existencias</span>
+
+                <strong>
+                  {{ getQuantity(product) ?? '—' }}
+                  {{ getUnitLabel(product) }}
+                </strong>
+
+                <p-tag
+                  [value]="getStockLabel(product)"
+                  [severity]="getStockSeverity(product)"
+                />
+
+              </div>
+
+            </div>
+
+            <div class="product-card-actions">
+
+              <p-button
+                label="Editar"
+                icon="pi pi-pencil"
+                severity="info"
+                [outlined]="true"
+                [disabled]="saving()"
+                (onClick)="openEdit(product)"
+              />
+
+              <p-button
+                [label]="product.active ? 'Desactivar' : 'Activar'"
+                [icon]="product.active ? 'pi pi-ban' : 'pi pi-check-circle'"
+                [severity]="product.active ? 'warn' : 'success'"
+                [outlined]="true"
+                [disabled]="saving()"
+                (onClick)="confirmStatusChange(product)"
+              />
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+    <!-- Pie del catálogo -->
+
+    @if (!loadError() && !pageLoading()) {
+
+      <div class="catalog-footer">
+
+        Mostrando {{ filteredProducts().length }}
+        de {{ productService.total() }} productos
+
+      </div>
+
+    }
+
+  </section>
+
+</section>

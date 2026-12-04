@@ -1,1 +1,265 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+@import "tailwindcss-primeui";
+@import "primeicons/primeicons.css";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --color-rgb-dark: #171717;
+  --color-rgb-sidebar: #171717;
+  --color-rgb-background: #f4f5f7;
+  --color-rgb-surface: #ffffff;
+  --color-rgb-text: #1f2937;
+  --color-rgb-muted: #64748b;
+  --color-rgb-border: #e2e8f0;
+  --color-rgb-success: #16a34a;
+  --color-rgb-warning: #d97706;
+
+  --color-rgb-primary: #c40016;
+  --color-rgb-primary-hover: #a60013;
+  --color-rgb-primary-light: #fff1f2;
+}
+
+html {
+  font-size: 14px;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: "Inter Variable", Arial, sans-serif;
+  background-color: var(--color-rgb-background);
+  color: var(--color-rgb-text);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Drawer de navegación móvil */
+
+.rgb-mobile-drawer {
+  --p-drawer-background: #171717;
+  --p-drawer-color: #ffffff;
+  --p-drawer-border-color: #363636;
+}
+
+.rgb-mobile-drawer .p-drawer-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0;
+  min-height: 0;
+}
+
+.rgb-mobile-drawer app-sidebar {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.rgb-mobile-drawer app-sidebar .sidebar {
+  width: 100%;
+}
+
+.rgb-mobile-drawer app-sidebar .brand-info {
+  display: flex;
+}
+
+.rgb-mobile-drawer app-sidebar .sidebar-nav a {
+  justify-content: flex-start;
+  padding: 12px;
+}
+
+.rgb-mobile-drawer app-sidebar .sidebar-nav a span,
+.rgb-mobile-drawer app-sidebar .section-label {
+  display: block;
+}
+
+.rgb-mobile-drawer app-sidebar .sidebar-brand {
+  justify-content: flex-start;
+}
+
+.rgb-mobile-drawer .p-drawer-header {
+  color: #ffffff;
+}
+
+/* Adaptaciones para Safari móvil */
+
+@media (max-width: 767px) {
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .barcode-entry .p-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .editor-actions .p-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .movements-toolbar .p-select {
+    min-height: 44px;
+  }
+
+  .movements-toolbar .p-select-label,
+  .movements-toolbar .p-select-filter {
+    font-size: 16px;
+  }
+
+  .mobile-detail-button .p-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  /* Historial de ventas */
+  .sale-history-page .p-inputtext,
+  .sale-history-page .p-select-label,
+  .sale-history-page .p-select-filter {
+    font-size: 16px;
+  }
+
+  .sale-history-page .p-select {
+    min-height: 44px;
+  }
+
+}
+
+/* Componentes administrativos en pantallas táctiles */
+
+@media (max-width: 767px) {
+
+  .create-button,
+  .status-select {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .form-actions .p-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .mobile-card-actions .p-button {
+    min-height: 44px;
+  }
+
+  .p-dialog-content {
+    overscroll-behavior: contain;
+  }
+
+  .product-form .p-inputnumber-input,
+  .product-form .p-select-label,
+  .product-form .p-select-filter {
+    font-size: 16px;
+  }
+
+  .product-form .p-inputnumber-input,
+  .product-form .p-select {
+    min-height: 44px;
+  }
+
+  .product-form .form-actions .p-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .inventory-page .create-button .p-button,
+  .stock-card-actions .p-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .stock-toolbar .p-select {
+    min-height: 44px;
+  }
+
+  .stock-toolbar .p-select-label,
+  .stock-toolbar .p-select-filter {
+    font-size: 16px;
+  }
+
+}
+
+.p-button {
+  min-height: 40px;
+}
+
+@media (pointer: coarse) {
+  .p-button {
+    min-height: 44px;
+  }
+}
+
+/* Formulario de movimientos de inventario */
+
+.movement-form .p-inputnumber {
+  width: 100%;
+  min-width: 0;
+}
+
+.movement-form .p-inputnumber-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.movement-form .p-select {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+
+  .movement-form .p-inputtext,
+  .movement-form .p-textarea,
+  .movement-form .p-inputnumber-input,
+  .movement-form .p-select-label,
+  .movement-form .p-select-filter {
+    font-size: 16px;
+  }
+
+  .movement-form .p-inputtext,
+  .movement-form .p-select,
+  .movement-form .p-inputnumber-input {
+    min-height: 44px;
+  }
+
+  .movement-form .form-actions .p-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .unsaved-dialog .dialog-actions .p-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+}
+
+/* Kardex de inventario */
+
+@media (max-width: 767px) {
+
+  .kardex-toolbar .p-select {
+    min-height: 44px;
+  }
+
+  .kardex-toolbar .p-select-label {
+    font-size: 16px;
+  }
+
+  .kardex-toolbar .p-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+}

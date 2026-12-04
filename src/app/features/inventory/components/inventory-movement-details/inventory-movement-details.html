@@ -1,0 +1,202 @@
+<section class="movement-details">
+
+  <!-- Información general -->
+
+  <div class="movement-heading">
+
+    <div>
+
+      <h3>{{ movementType()?.label }}</h3>
+
+      <span>
+        {{ movement().createdAt | date:'dd/MM/yyyy HH:mm' }}
+      </span>
+
+    </div>
+
+    <p-tag
+      [value]="movementType()?.label ?? 'Desconocido'"
+      [severity]="movementType()?.severity ?? 'secondary'"
+    />
+
+  </div>
+
+  <div class="movement-information">
+
+    @if (movement().type === 'entry') {
+
+      <div class="information-field">
+
+        <span>Proveedor</span>
+
+        <strong>{{ supplierName() }}</strong>
+
+      </div>
+
+    }
+
+    <div class="information-field">
+
+      <span>Referencia</span>
+
+      <strong>
+        {{ movement().reference || 'Sin referencia' }}
+      </strong>
+
+    </div>
+
+    <div class="information-field">
+
+      <span>Productos</span>
+
+      <strong>{{ movement().details.length }}</strong>
+
+    </div>
+
+    <div class="information-field full-width">
+
+      <span>Observaciones</span>
+
+      <p>
+        {{ movement().notes || 'Sin observaciones' }}
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- Partidas -->
+
+  <h4 class="section-title">
+    Productos del movimiento
+  </h4>
+
+  <div class="detail-list">
+
+    @for (detail of movement().details; track detail.id) {
+
+      <article class="detail-card">
+
+        <div class="detail-product">
+
+          <strong>
+            {{ getProductName(detail.productId) }}
+          </strong>
+
+          <span>
+            {{ getProductSku(detail.productId) }}
+            ·
+            {{ getProductUnit(detail.productId) }}
+          </span>
+
+        </div>
+
+        <div class="quantity-grid">
+
+          <div class="quantity-item">
+
+            <span>Anterior</span>
+
+            <strong>
+              {{ detail.previousQuantity | number:'1.0-3' }}
+            </strong>
+
+          </div>
+
+          <div class="quantity-item">
+
+            <span>Variación</span>
+
+            <strong
+              [class.positive]="getVariation(detail) > 0"
+              [class.negative]="getVariation(detail) < 0"
+            >
+
+              {{ getVariation(detail) > 0 ? '+' : '' }}{{ getVariation(detail) | number:'1.0-3' }}
+
+            </strong>
+
+          </div>
+
+          <div class="quantity-item resulting">
+
+            <span>Nuevo saldo</span>
+
+            <strong>
+              {{ detail.resultingQuantity | number:'1.0-3' }}
+            </strong>
+
+          </div>
+
+        </div>
+
+        @if (movement().type === 'entry') {
+
+          <div class="cost-information">
+
+            <div>
+
+              <span>Costo unitario</span>
+
+              <strong>
+
+                @if (detail.unitCost !== null) {
+
+                  {{ detail.unitCost | currency:'MXN':'$':'1.2-2' }}
+
+                } @else {
+
+                  No registrado
+
+                }
+
+              </strong>
+
+            </div>
+
+            @if (getLineTotal(detail); as total) {
+
+              <div>
+
+                <span>Importe</span>
+
+                <strong>
+                  {{ total | currency:'MXN':'$':'1.2-2' }}
+                </strong>
+
+              </div>
+
+            } @else if (detail.unitCost === 0) {
+
+              <div>
+
+                <span>Importe</span>
+
+                <strong>$0.00</strong>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+      </article>
+
+    }
+
+  </div>
+
+  <div class="movement-notice">
+
+    <i class="pi pi-info-circle"></i>
+
+    <span>
+      Este movimiento forma parte del historial
+      de inventario y no puede modificarse.
+    </span>
+
+  </div>
+
+</section>

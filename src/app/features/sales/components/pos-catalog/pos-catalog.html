@@ -1,0 +1,571 @@
+
+<section class="catalog-panel">
+
+  <header class="catalog-header">
+
+    <div class="catalog-heading">
+
+      <h2>Catálogo de productos</h2>
+
+      <span class="catalog-count">
+        {{ totalProducts() }} productos activos
+      </span>
+
+    </div>
+
+    <div class="search-toolbar">
+
+      <div class="search-field">
+
+        <svg
+          lucideScanBarcode
+          class="search-icon">
+        </svg>
+
+        <input
+          #searchInput
+          pInputText
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="Buscar productos o escanear código"
+          placeholder="Buscar o escanear código..."
+          [formControl]="searchControl"
+          (keydown)="onSearchKeydown($event)"
+        />
+
+        @if (searchControl.value) {
+
+          <button
+            type="button"
+            class="clear-search-button"
+            aria-label="Limpiar búsqueda"
+            [disabled]="disabled()"
+            (click)="clearSearch()">
+
+            <svg lucideX></svg>
+
+          </button>
+
+        }
+
+        @if (!searchControl.value) {
+          <kbd class="search-shortcut">F2</kbd>
+        }
+
+      </div>
+
+      <button
+        type="button"
+        class="filter-button"
+        [class.filter-active]="filtersVisible() || activeFilterCount() > 0"
+        [attr.aria-expanded]="filtersVisible()"
+        [disabled]="disabled()"
+        (click)="toggleFilters()">
+
+        <svg lucideSlidersHorizontal></svg>
+
+        <span>Filtros</span>
+
+        @if (activeFilterCount() > 0) {
+
+          <span class="filter-counter">
+            {{ activeFilterCount() }}
+          </span>
+
+        }
+
+      </button>
+
+    </div>
+
+    @if (filtersVisible()) {
+
+      <div class="catalog-filters">
+
+        <fieldset [disabled]="disabled()">
+
+          <div class="filter-grid">
+
+            <div class="filter-field">
+
+              <label for="pos-category">
+                Categoría
+              </label>
+
+              <select
+                id="pos-category"
+                [ngModel]="filter().categoryId ?? ''"
+                (ngModelChange)="setCategory($event)">
+
+                <option value="">
+                  Todas las categorías
+                </option>
+
+                @for (category of categories; track category.id) {
+
+                  <option [value]="category.id">
+                    {{ category.name }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+            <div class="filter-field">
+
+              <label for="pos-stock">
+                Existencias
+              </label>
+
+              <select
+                id="pos-stock"
+                [ngModel]="filter().stock"
+                (ngModelChange)="setStockFilter($event)">
+
+                <option value="all">Todas</option>
+
+                <option value="available">
+                  Stock normal
+                </option>
+
+                <option value="low">
+                  Stock bajo
+                </option>
+
+                <option value="out">
+                  Agotados
+                </option>
+
+              </select>
+
+            </div>
+
+          </div>
+
+          <div class="compatibility-heading">
+
+            <svg lucideBike></svg>
+
+            <h3>Compatibilidad con motocicleta</h3>
+
+          </div>
+
+          <div class="filter-grid">
+
+            <div class="filter-field">
+
+              <label for="pos-motorcycle-brand">
+                Marca
+              </label>
+
+              <input
+                id="pos-motorcycle-brand"
+                pInputText
+                type="text"
+                placeholder="Ej. Bajaj"
+                [ngModel]="filter().compatibility.motorcycleBrand"
+                (ngModelChange)="updateCompatibility('motorcycleBrand', $event)"
+              />
+
+            </div>
+
+            <div class="filter-field">
+
+              <label for="pos-motorcycle-model">
+                Modelo
+              </label>
+
+              <input
+                id="pos-motorcycle-model"
+                pInputText
+                type="text"
+                placeholder="Ej. Pulsar NS 200"
+                [ngModel]="filter().compatibility.motorcycleModel"
+                (ngModelChange)="updateCompatibility('motorcycleModel', $event)"
+              />
+
+            </div>
+
+            <div class="filter-field">
+
+              <label for="pos-engine">
+                Cilindrada (cc)
+              </label>
+
+              <input
+                id="pos-engine"
+                pInputText
+                type="number"
+                inputmode="numeric"
+                min="1"
+                placeholder="200"
+                [ngModel]="filter().compatibility.engineCapacity"
+                (ngModelChange)="updateCompatibility('engineCapacity', $event)"
+              />
+
+            </div>
+
+            <div class="filter-field">
+
+              <label for="pos-year">
+                Año
+              </label>
+
+              <input
+                id="pos-year"
+                pInputText
+                type="number"
+                inputmode="numeric"
+                min="1900"
+                placeholder="2022"
+                [ngModel]="filter().compatibility.year"
+                (ngModelChange)="updateCompatibility('year', $event)"
+              />
+
+            </div>
+
+          </div>
+
+          <div class="filter-actions">
+
+            <button
+              type="button"
+              class="clear-filters-button"
+              (click)="clearFilters()">
+
+              Limpiar filtros
+
+            </button>
+
+          </div>
+
+        </fieldset>
+
+      </div>
+
+    }
+
+    <div class="result-summary">
+
+      <span aria-live="polite">
+
+        @if (catalogPage().totalRecords > 0) {
+
+          Mostrando {{ firstRecord() }}
+          – {{ lastRecord() }}
+          de {{ catalogPage().totalRecords }}
+
+        } @else {
+
+          Sin coincidencias
+
+        }
+
+      </span>
+
+    </div>
+
+  </header>
+
+  <div class="catalog-column-header">
+
+    <span>Producto</span>
+    <span class="stock-column">Existencia</span>
+    <span class="price-column">Precio</span>
+    <span></span>
+
+  </div>
+
+  <div
+    #resultsContainer
+    class="catalog-results">
+
+    @for (row of rows(); track row.product.id) {
+
+      <article
+        class="catalog-row"
+        [attr.data-product-id]="row.product.id"
+        [class.keyboard-selected]="selectedProductId() === row.product.id"
+        [class.out-of-stock]="row.stockStatus === 'out'">
+
+        <div class="product-information">
+
+          <span class="product-name">
+            {{ row.product.name }}
+          </span>
+
+          <span class="product-subtitle">
+            {{ getProductSubtitle(row) }}
+          </span>
+
+          @if (row.cartQuantity !== null && row.cartQuantity > 0) {
+
+            <span class="in-cart-label">
+
+              {{ row.cartQuantity | number:'1.0-3' }}
+              en venta
+
+            </span>
+
+          }
+
+        </div>
+
+        <div class="product-stock">
+
+          <span
+            class="stock-value"
+            [class.stock-normal]="row.stockStatus === 'available'"
+            [class.stock-low]="row.stockStatus === 'low'"
+            [class.stock-out]="row.stockStatus === 'out'">
+
+            {{ row.stockQuantity | number:'1.0-3' }}
+
+          </span>
+
+          <span class="stock-description">
+
+            {{ getStockLabel(row) }}
+
+          </span>
+
+          @if (row.cartQuantity !== null && row.cartQuantity > 0) {
+
+            <span class="remaining-stock">
+
+              @if (row.remainingQuantity !== null) {
+                {{ row.remainingQuantity | number:'1.0-3' }}
+                restantes
+              } @else {
+                Revisa cantidad
+              }
+
+            </span>
+
+          }
+
+        </div>
+
+        <div class="product-price">
+
+          <strong>
+
+            {{ row.product.salePrice | currency:'MXN':'$':'1.2-2' }}
+
+          </strong>
+
+          <span>
+
+            {{ getUnitLabel(row) }}
+
+          </span>
+
+        </div>
+
+        <button
+          type="button"
+          class="add-product-button"
+          [disabled]="!row.canAdd || disabled()"
+          [attr.aria-label]="'Agregar ' + row.product.name"
+          title="Agregar producto"
+          (click)="addProduct(row)">
+
+          <svg lucidePlus></svg>
+
+        </button>
+
+      </article>
+
+    } @empty {
+
+      <div class="catalog-empty">
+
+        <svg lucidePackageSearch></svg>
+
+        <h3>No encontramos productos</h3>
+
+        <p>
+          Intenta con otro término de búsqueda
+          o modifica los filtros.
+        </p>
+
+        <button
+          type="button"
+          pButton
+          [disabled]="disabled()"
+          (click)="clearFilters(); clearSearch()">
+
+          Limpiar búsqueda y filtros
+
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+  <footer class="catalog-footer">
+
+    <div class="page-size">
+
+      <label for="pos-page-size">
+        Mostrar
+      </label>
+
+      <select
+        id="pos-page-size"
+        [ngModel]="catalogPage().pageSize"
+        [disabled]="disabled()"
+        (ngModelChange)="setPageSize($event)">
+
+        @for (size of pageSizes; track size) {
+
+          <option [ngValue]="size">
+            {{ size }}
+          </option>
+
+        }
+
+      </select>
+
+    </div>
+
+    <div class="pagination">
+
+      <button
+        type="button"
+        aria-label="Página anterior"
+        [disabled]="catalogPage().page === 0 || disabled()"
+        (click)="previousPage()">
+
+        <svg lucideChevronLeft></svg>
+
+      </button>
+
+      <span class="page-indicator">
+
+        {{ catalogPage().totalPages === 0
+        ? 0
+        : catalogPage().page + 1 }}
+
+        de {{ catalogPage().totalPages }}
+
+      </span>
+
+      <button
+        type="button"
+        aria-label="Página siguiente"
+        [disabled]="catalogPage().page + 1 >= catalogPage().totalPages || disabled()"
+        (click)="nextPage()">
+
+        <svg lucideChevronRight></svg>
+
+      </button>
+
+    </div>
+
+  </footer>
+
+</section>
+
+<p-dialog
+  header="Agregar producto"
+  [visible]="quantityDialogVisible()"
+  (visibleChange)="quantityDialogVisible.set($event)"
+  (onHide)="onQuantityDialogHide()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [blockScroll]="true"
+  [style]="{ width: '420px', maxWidth: 'calc(100vw - 24px)' }">
+
+  @if (selectedRow(); as row) {
+
+    <div class="quantity-dialog-content">
+
+      <div class="dialog-product">
+
+        <strong>{{ row.product.name }}</strong>
+
+        <span>{{ getProductSubtitle(row) }}</span>
+
+      </div>
+
+      <div class="dialog-available">
+
+        <span>Existencia restante</span>
+
+        <strong>
+
+          {{ maximumRequestedQuantity() | number:'1.0-3' }}
+
+        </strong>
+
+      </div>
+
+      <div class="filter-field">
+
+        <label for="pos-requested-quantity">
+
+          Cantidad a agregar
+
+        </label>
+
+        <app-quantity-input
+          inputId="pos-requested-quantity"
+          [ngModel]="requestedQuantity()"
+          (ngModelChange)="requestedQuantity.set($event)"
+          [maxFractionDigits]="selectedProductDecimals()"
+          [showButtons]="false"
+          [min]="0"
+          [disabled]="disabled()"
+        />
+
+        @if (!validRequestedQuantity()) {
+
+          <span class="quantity-error">
+
+            Captura una cantidad válida dentro
+            de las existencias disponibles.
+
+          </span>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+  <ng-template #footer>
+
+    <button
+      type="button"
+      pButton
+      severity="secondary"
+      [outlined]="true"
+      (click)="closeQuantityDialog()">
+
+      Cancelar
+
+    </button>
+
+    <button
+      type="button"
+      pButton
+      [disabled]="!validRequestedQuantity() || disabled()"
+      (click)="confirmRequestedQuantity()">
+
+      Agregar
+
+    </button>
+
+  </ng-template>
+
+</p-dialog>

@@ -1,0 +1,725 @@
+<section class="movement-page">
+
+  <!-- Encabezado -->
+
+  <div class="page-heading">
+
+    <div class="heading-content">
+
+      <button
+        type="button"
+        class="back-button"
+        aria-label="Regresar al inventario"
+        title="Regresar al inventario"
+        [disabled]="saving()"
+        (click)="cancel()"
+      >
+
+        <svg lucideArrowLeft [size]="22"></svg>
+
+      </button>
+
+      <div>
+
+        <h1>Nuevo movimiento</h1>
+
+        <p>
+          Registra entradas, salidas y ajustes de mercancía.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  @if (loading()) {
+
+    <div class="page-state">
+
+      <i class="pi pi-spin pi-spinner loading-icon"></i>
+
+      <p>Cargando información...</p>
+
+    </div>
+
+  } @else if (loadError()) {
+
+    <div class="page-state">
+
+      <svg
+        lucideTriangleExclamationPoint
+        [size]="36"
+        class="error-icon"
+      ></svg>
+
+      <h3>No se pudo cargar la información</h3>
+
+      <p-button
+        label="Reintentar"
+        icon="pi pi-refresh"
+        (onClick)="loadData()"
+      />
+
+    </div>
+
+  } @else {
+
+    <form
+      class="movement-form"
+      [formGroup]="form"
+      (ngSubmit)="confirmMovement()"
+    >
+
+      <!-- Información general -->
+
+      <section class="form-panel">
+
+        <div class="panel-heading">
+
+          <h2>Información del movimiento</h2>
+
+          <p>
+            Selecciona el tipo de operación que deseas realizar.
+          </p>
+
+        </div>
+
+        <div class="movement-type-grid">
+
+          @for (type of movementTypes; track type.value) {
+
+            <button
+              type="button"
+              class="movement-type-option"
+              [class.selected]="movementType() === type.value"
+              [class.type-entry]="type.value === 'entry'"
+              [class.type-exit]="type.value === 'exit'"
+              [class.type-adjustment]="type.value === 'adjustment'"
+              [attr.aria-pressed]="movementType() === type.value"
+              [disabled]="saving()"
+              (click)="onMovementTypeChange(type.value)"
+            >
+
+              <div class="type-icon">
+
+                @switch (type.value) {
+
+                  @case ('entry') {
+                    <i class="pi pi-arrow-down"></i>
+                  }
+
+                  @case ('exit') {
+                    <i class="pi pi-arrow-up"></i>
+                  }
+
+                  @case ('adjustment') {
+                    <i class="pi pi-sliders-h"></i>
+                  }
+
+                }
+
+              </div>
+
+              <div class="type-information">
+
+                <strong>{{ type.label }}</strong>
+
+                <span>
+
+                  @switch (type.value) {
+
+                    @case ('entry') {
+                      Incrementar existencias
+                    }
+
+                    @case ('exit') {
+                      Disminuir existencias
+                    }
+
+                    @case ('adjustment') {
+                      Corregir existencias
+                    }
+
+                  }
+
+                </span>
+
+              </div>
+
+              @if (movementType() === type.value) {
+
+                <i class="pi pi-check-circle selected-icon"></i>
+
+              }
+
+            </button>
+
+          }
+
+        </div>
+
+        <div class="form-grid">
+
+          @if (movementType() === 'entry') {
+
+            <div class="form-field">
+
+              <label for="supplierId">Proveedor</label>
+
+              <p-select
+                inputId="supplierId"
+                formControlName="supplierId"
+                [options]="supplierOptions()"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Seleccionar proveedor"
+                [filter]="true"
+                [showClear]="true"
+                [readonly]="saving()"
+              />
+
+              <small>Opcional</small>
+
+            </div>
+
+          }
+
+          <div class="form-field">
+
+            <label for="reference">
+
+              Referencia
+
+            </label>
+
+            <input
+              pInputText
+              id="reference"
+              formControlName="reference"
+              placeholder="Factura, nota o remisión"
+              maxlength="100"
+              [readonly]="saving()"
+            />
+
+            <small>Opcional</small>
+
+          </div>
+
+          <div class="form-field full-width">
+
+            <label for="notes">
+
+              @if (movementType() === 'entry') {
+
+                Observaciones
+
+              } @else {
+
+                Motivo del movimiento
+                <span class="required">*</span>
+
+              }
+
+            </label>
+
+            <textarea
+              pTextarea
+              id="notes"
+              formControlName="notes"
+              rows="3"
+              maxlength="1000"
+              placeholder="Captura información adicional..."
+              [readonly]="saving()"
+            ></textarea>
+
+            @if (
+              form.controls.notes.invalid &&
+              form.controls.notes.touched
+              ) {
+
+              <small class="field-error">
+
+                Captura el motivo del movimiento.
+
+              </small>
+
+            }
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Productos -->
+
+      <section class="form-panel">
+
+        <div class="panel-heading">
+
+          <h2>Productos del movimiento</h2>
+
+          <p>
+            Busca una refacción o escanea su código de barras.
+          </p>
+
+        </div>
+
+        <div class="product-search">
+
+          <div class="search-field">
+
+            <svg lucideSearch [size]="21"></svg>
+
+            <input
+              #searchInput
+              pInputText
+              type="text"
+              aria-label="Buscar o escanear producto"
+              placeholder="Buscar o escanear código de barras..."
+              autocomplete="off"
+              [ngModel]="search()"
+              (ngModelChange)="search.set($event)"
+              [ngModelOptions]="{ standalone: true }"
+              [disabled]="saving()"
+              (keydown.enter)="onSearchEnter($event)"
+            />
+
+          </div>
+
+          <div class="search-hint">
+
+            <i class="pi pi-info-circle"></i>
+
+            Presiona Enter para agregar una coincidencia exacta.
+
+          </div>
+
+          @if (search().trim()) {
+
+            <div class="search-results">
+
+              @for (
+                product of searchResults();
+                track product.id
+                ) {
+
+                <button
+                  type="button"
+                  class="search-result"
+                  [disabled]="saving()"
+                  (click)="addProduct(product)"
+                >
+
+                  <div class="product-avatar">
+
+                    <svg lucidePackage [size]="22"></svg>
+
+                  </div>
+
+                  <div class="product-information">
+
+                    <strong>{{ product.name }}</strong>
+
+                    <span>
+                      {{ product.sku }} · {{ product.brand }}
+                      {{ product.model }}
+                    </span>
+
+                    @if (!product.active) {
+
+                      <p-tag
+                        value="Inactivo"
+                        severity="secondary"
+                      />
+
+                    }
+
+                  </div>
+
+                  <div class="search-stock">
+
+                    <small>Existencia</small>
+
+                    <strong>
+                      {{ getCurrentQuantity(product.id) | number:'1.0-3' }}
+                    </strong>
+
+                  </div>
+
+                  <div class="add-product-icon">
+
+                    <svg lucidePlus [size]="20"></svg>
+
+                  </div>
+
+                </button>
+
+              } @empty {
+
+                <div class="no-results">
+
+                  No se encontraron productos disponibles.
+
+                </div>
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- Partidas -->
+
+        @if (items().length === 0) {
+
+          <div class="empty-state">
+
+            <div class="empty-icon">
+
+              <svg lucidePackage [size]="34"></svg>
+
+            </div>
+
+            <h3>Agrega productos al movimiento</h3>
+
+            <p>
+              Los productos que selecciones aparecerán aquí.
+            </p>
+
+          </div>
+
+        } @else {
+
+          <div class="movement-items">
+
+            @for (item of items(); track item.product.id) {
+
+              <article
+                class="movement-item"
+                [class.invalid-item]="getItemError(item) !== null"
+              >
+
+                <div class="item-heading">
+
+                  <div class="product-avatar">
+
+                    <svg lucidePackage [size]="23"></svg>
+
+                  </div>
+
+                  <div class="product-information">
+
+                    <strong>{{ item.product.name }}</strong>
+
+                    <span>
+                      {{ item.product.sku }}
+                      ·
+                      {{ getUnitLabel(item.product) }}
+                    </span>
+
+                  </div>
+
+                  <button
+                    type="button"
+                    class="remove-button"
+                    aria-label="Eliminar producto del movimiento"
+                    title="Eliminar producto"
+                    [disabled]="saving()"
+                    (click)="removeProduct(item.product.id)"
+                  >
+
+                    <svg lucideTrash [size]="19"></svg>
+
+                  </button>
+
+                </div>
+
+                <div class="item-quantity-grid">
+
+                  <!-- Existencia actual -->
+
+                  <div class="quantity-display">
+
+                    <span>Existencia actual</span>
+
+                    <strong>
+
+                      {{ getCurrentQuantity(item.product.id) | number:'1.0-3' }}
+
+                    </strong>
+
+                    <small>
+                      {{ getUnitLabel(item.product) }}
+                    </small>
+
+                  </div>
+
+                  <!-- Cantidad editable -->
+
+                  <div class="form-field">
+
+                    <label
+                      [for]="'quantity-' + item.product.id"
+                    >
+
+                      @if (movementType() === 'adjustment') {
+
+                        Conteo físico
+
+                      } @else {
+
+                        Cantidad
+
+                      }
+
+                      <span class="required">*</span>
+
+                    </label>
+
+                    <app-quantity-input
+                      [inputId]="'quantity-' + item.product.id"
+                      [ngModel]="item.quantity"
+                      (ngModelChange)="updateQuantity(item.product.id, $event)"
+                      [ngModelOptions]="{ standalone: true }"
+                      [min]="0"
+                      [maxFractionDigits]="getDecimals(item.product)"
+                      [showButtons]="true"
+                      [disabled]="saving()"
+                    />
+
+                  </div>
+
+                  <!-- Existencia resultante -->
+
+                  <div
+                    class="quantity-display resulting-quantity"
+                    [class.invalid-result]="getItemError(item) !== null"
+                  >
+
+                    <span>Nuevo saldo</span>
+
+                    <strong>
+
+                      @if (getResultingQuantity(item) !== null) {
+
+                        {{ getResultingQuantity(item) | number:'1.0-3' }}
+
+                      } @else {
+
+                        —
+
+                      }
+
+                    </strong>
+
+                    <small>
+                      {{ getUnitLabel(item.product) }}
+                    </small>
+
+                  </div>
+
+                </div>
+
+                <!-- Costos de entrada -->
+
+                @if (movementType() === 'entry') {
+
+                  <div class="item-cost-grid">
+
+                    <div class="form-field">
+
+                      <label
+                        [for]="'cost-' + item.product.id"
+                      >
+                        Costo unitario
+                      </label>
+
+                      <p-inputnumber
+                        [inputId]="'cost-' + item.product.id"
+                        [ngModel]="item.unitCost"
+                        (ngModelChange)="updateUnitCost(item.product.id, $event)"
+                        [ngModelOptions]="{ standalone: true }"
+                        mode="currency"
+                        currency="MXN"
+                        locale="es-MX"
+                        [min]="0"
+                        [minFractionDigits]="2"
+                        [maxFractionDigits]="4"
+                        [disabled]="saving()"
+                        placeholder="Opcional"
+                      />
+
+                    </div>
+
+                    <div class="line-total">
+
+                      <span>Importe</span>
+
+                      <strong>
+
+                        @if (getLineTotal(item) !== null) {
+
+                          {{ getLineTotal(item) | currency:'MXN':'$':'1.2-2' }}
+
+                        } @else {
+
+                          Sin costo registrado
+
+                        }
+
+                      </strong>
+
+                    </div>
+
+                  </div>
+
+                }
+
+                @if (getItemError(item); as error) {
+
+                  <div class="item-error">
+
+                    <svg
+                      lucideTriangleExclamationPoint
+                      [size]="17"
+                    ></svg>
+
+                    {{ error }}
+
+                  </div>
+
+                }
+
+              </article>
+
+            }
+
+          </div>
+
+        }
+
+      </section>
+
+      <!-- Resumen -->
+
+      <section class="form-panel summary-panel">
+
+        <div class="panel-heading">
+
+          <h2>Resumen del movimiento</h2>
+
+        </div>
+
+        <div class="summary-row">
+
+          <span>Productos agregados</span>
+
+          <strong>{{ itemCount() }}</strong>
+
+        </div>
+
+        @if (movementType() === 'entry') {
+
+          <div class="summary-row total-row">
+
+            <span>
+
+              {{ missingCostCount() > 0
+              ? 'Importe parcial registrado'
+              : 'Importe de mercancía' }}
+
+            </span>
+
+            <strong>
+
+              {{ estimatedTotal() | currency:'MXN':'$':'1.2-2' }}
+
+            </strong>
+
+          </div>
+
+          @if (missingCostCount() > 0) {
+
+            <div class="summary-notice">
+
+              <i class="pi pi-info-circle"></i>
+
+              {{ missingCostCount() }}
+              producto(s) sin costo unitario registrado.
+
+            </div>
+
+          }
+
+        }
+
+        @if (invalidItemCount() > 0) {
+
+          <div class="item-error">
+
+            <svg
+              lucideTriangleExclamationPoint
+              [size]="18"
+            ></svg>
+
+            Corrige las partidas antes de continuar.
+
+          </div>
+
+        }
+
+        @if (
+          movementType() === 'adjustment' &&
+          itemCount() > 0 &&
+          !hasStockChanges()
+          ) {
+
+          <div class="summary-notice">
+
+            <i class="pi pi-info-circle"></i>
+
+            El ajuste no genera cambios de existencias.
+
+          </div>
+
+        }
+
+        <div class="form-actions">
+
+          <p-button
+            type="button"
+            label="Cancelar"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="saving()"
+            (onClick)="cancel()"
+          />
+
+          <p-button
+            type="submit"
+            label="Confirmar movimiento"
+            icon="pi pi-check"
+            [loading]="saving()"
+            [disabled]="
+              saving() ||
+              itemCount() === 0 ||
+              invalidItemCount() > 0 ||
+              !hasStockChanges()
+            "
+          />
+
+        </div>
+
+      </section>
+
+    </form>
+
+  }
+
+</section>
+
+<p-confirm-dialog />

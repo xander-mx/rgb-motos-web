@@ -1,0 +1,183 @@
+<section class="barcodes-section">
+
+  <!-- Encabezado -->
+
+  <div class="barcodes-heading">
+
+    <div>
+
+      <h3>Códigos de barras</h3>
+
+      <p>
+        Registra los códigos utilizados para identificar
+        esta refacción.
+      </p>
+
+    </div>
+
+    <span class="barcode-counter">
+
+      {{ barcodes().length }} registrados
+
+    </span>
+
+  </div>
+
+  <!-- Captura -->
+
+  <div class="barcode-field">
+
+    <label for="barcodeCode">
+      Código de barras
+    </label>
+
+    <div class="barcode-entry">
+
+      <div class="barcode-input">
+
+        <svg lucideBarcode [size]="21"></svg>
+
+        <input
+          #barcodeInput
+          pInputText
+          id="barcodeCode"
+          type="text"
+          placeholder="Escanea o captura el código..."
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          maxlength="100"
+          [ngModel]="code()"
+          [ngModelOptions]="{ standalone: true }"
+          [invalid]="!!error()"
+          [disabled]="disabled()"
+          (ngModelChange)="onCodeChange($event)"
+          (keydown.enter)="onEnter($event)"
+        />
+
+      </div>
+
+      <p-button
+        type="button"
+        label="Agregar"
+        icon="pi pi-plus"
+        [disabled]="disabled()"
+        (onClick)="addBarcode()"
+      />
+
+    </div>
+
+    @if (code().length > 0) {
+
+      <div class="entry-actions">
+        <p-button
+          type="button"
+          label="Limpiar captura"
+          severity="secondary"
+          [text]="true"
+          [disabled]="disabled()"
+          (onClick)="clearEntry()"
+        />
+      </div>
+
+    }
+
+    @if (error()) {
+
+      <small
+        class="field-error"
+        role="alert"
+      >
+        {{ error() }}
+      </small>
+
+    } @else {
+
+      <small class="field-help">
+
+        Utiliza un lector de códigos de barras
+        o escribe el código y presiona Enter.
+
+      </small>
+
+    }
+
+  </div>
+
+  <!-- Códigos registrados -->
+
+  @if (barcodes().length > 0) {
+
+    <div class="barcode-list">
+
+      @for (barcode of barcodes(); track barcode.id) {
+
+        <article class="barcode-item">
+
+          <div class="barcode-item-icon">
+
+            <svg lucideBarcode [size]="25"></svg>
+
+          </div>
+
+          <div class="barcode-information">
+
+            <strong>{{ barcode.code }}</strong>
+
+            <span>Código asociado al producto</span>
+
+          </div>
+
+          <button
+            type="button"
+            class="remove-button"
+            title="Eliminar código"
+            [attr.aria-label]="
+              'Eliminar código ' + barcode.code
+            "
+            [disabled]="disabled()"
+            (click)="removeBarcode(barcode.id)"
+          >
+
+            <svg lucideTrash [size]="18"></svg>
+
+          </button>
+
+        </article>
+
+      }
+
+    </div>
+
+  } @else {
+
+    <div class="empty-barcodes">
+
+      <div class="empty-icon">
+        <svg lucideBarcode [size]="30"></svg>
+      </div>
+
+      <h4>Sin códigos de barras</h4>
+
+      <p>
+        Puedes agregar uno o varios códigos a este producto.
+      </p>
+
+    </div>
+
+  }
+
+  <!-- Información -->
+
+  <div class="barcode-info-panel">
+
+    <svg lucideInfo [size]="19"></svg>
+
+    <p>
+      Todos los códigos asociados identificarán la misma
+      refacción y compartirán sus existencias.
+    </p>
+
+  </div>
+
+</section>

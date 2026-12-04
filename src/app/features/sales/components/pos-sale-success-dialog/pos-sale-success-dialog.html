@@ -1,0 +1,193 @@
+
+<p-dialog
+  header="Venta registrada"
+  [visible]="visible()"
+  (visibleChange)="onVisibleChange($event)"
+  (onShow)="onShow()"
+  (onHide)="onHide()"
+  [modal]="true"
+  [closable]="false"
+  [closeOnEscape]="true"
+  [dismissableMask]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [blockScroll]="true"
+  appendTo="body"
+  [style]="{
+    width: '460px',
+    maxWidth: 'calc(100vw - 24px)'
+  }">
+
+  @if (sale(); as completedSale) {
+
+    <div class="success-content">
+
+      <div class="success-heading">
+
+        <div class="success-icon">
+
+          <svg lucideCheck></svg>
+
+        </div>
+
+        <h2>Venta registrada correctamente</h2>
+
+        <span class="sale-folio">
+
+          {{ completedSale.folio }}
+
+        </span>
+
+        <span class="sale-date">
+
+          {{ completedSale.createdAt | date:'dd/MM/yyyy HH:mm' }}
+
+        </span>
+
+      </div>
+
+      <div class="sale-summary">
+
+        <div class="summary-row">
+
+          <span>Método de pago</span>
+
+          <div class="payment-method-value">
+
+            @switch (completedSale.payment.method) {
+
+              @case ('cash') {
+                <svg lucideBanknote></svg>
+              }
+
+              @case ('card') {
+                <svg lucideCreditCard></svg>
+              }
+
+              @case ('transfer') {
+                <svg lucideLandmark></svg>
+              }
+
+            }
+
+            <strong>{{ paymentMethodLabel() }}</strong>
+
+          </div>
+
+        </div>
+
+        <div class="summary-row">
+
+          <span>Partidas</span>
+
+          <strong>{{ itemCount() }}</strong>
+
+        </div>
+
+        <div class="summary-row total-row">
+
+          <span>Total de venta</span>
+
+          <strong>
+
+            {{ completedSale.total | currency:'MXN':'$':'1.2-2' }}
+
+          </strong>
+
+        </div>
+
+        @if (completedSale.payment.method === 'cash') {
+
+          <div class="summary-row">
+
+            <span>Efectivo recibido</span>
+
+            <strong>
+
+              {{ completedSale.payment.receivedAmount | currency:'MXN':'$':'1.2-2' }}
+
+            </strong>
+
+          </div>
+
+        } @else {
+
+          <div class="summary-row">
+
+            <span>Importe pagado</span>
+
+            <strong>
+
+              {{ completedSale.payment.amount | currency:'MXN':'$':'1.2-2' }}
+
+            </strong>
+
+          </div>
+
+          @if (completedSale.payment.reference) {
+
+            <div class="summary-row reference-row">
+
+              <span>Referencia</span>
+
+              <strong>
+
+                {{ completedSale.payment.reference }}
+
+              </strong>
+
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+      @if (completedSale.payment.method === 'cash') {
+
+        <div class="change-summary">
+
+          <span>Cambio a entregar</span>
+
+          <strong>
+
+            {{ completedSale.payment.change | currency:'MXN':'$':'1.2-2' }}
+
+          </strong>
+
+          @if (completedSale.payment.change === 0) {
+
+            <small>Pago exacto</small>
+
+          }
+
+        </div>
+
+      }
+
+      <div class="inventory-confirmation">
+
+        <svg lucideCircleCheck></svg>
+
+        <span>Inventario actualizado correctamente</span>
+
+      </div>
+
+      <div class="success-actions">
+        <button
+          #newSaleButton
+          type="button"
+          pButton
+          class="new-sale-button"
+          (click)="requestNewSale()">
+          <svg lucideShoppingCart></svg>
+          <span>Nueva venta</span>
+          <kbd>Enter</kbd>
+        </button>
+      </div>
+    </div>
+
+  }
+
+</p-dialog>

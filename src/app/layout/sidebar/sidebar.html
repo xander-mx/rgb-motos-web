@@ -1,0 +1,119 @@
+<aside
+  class="sidebar"
+  [class.collapsed]="collapsed()"
+  [class.drawer-mode]="drawerMode()"
+>
+
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <img
+        src="images/rgb-logo.png"
+        alt="RGB Motos"
+        width="400"
+        height="400"
+      />
+    </div>
+
+    <div class="brand-symbol">RGB</div>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+
+  <nav class="sidebar-nav" aria-label="Menú principal">
+
+    <span class="section-label">GENERAL</span>
+
+    <a
+      routerLink="/home"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      aria-label="Inicio"
+      title="Inicio"
+      (click)="navigated.emit()"
+    >
+      <svg lucideHouse [size]="21"></svg>
+      <span>Inicio</span>
+    </a>
+
+    <span class="section-label">MERCANCÍA</span>
+
+    <a
+      routerLink="/suppliers"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      aria-label="Proveedores"
+      title="Proveedores"
+      (click)="navigated.emit()"
+    >
+      <svg lucideTruck [size]="21"></svg>
+      <span>Proveedores</span>
+    </a>
+
+    <a
+      routerLink="/products"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      aria-label="Productos"
+      title="Productos"
+      (click)="navigated.emit()"
+    >
+      <svg lucidePackage [size]="21"></svg>
+      <span>Productos</span>
+    </a>
+
+    <a
+      routerLink="/inventory"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      aria-label="Inventario"
+      title="Inventario"
+      (click)="navigated.emit()"
+    >
+      <svg lucideWarehouse [size]="21"></svg>
+      <span>Inventario</span>
+    </a>
+
+    <span class="section-label">OPERACIONES</span>
+
+    <a
+      routerLink="/sales"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      aria-label="Punto de venta"
+      title="Punto de venta"
+      (click)="navigated.emit()"
+    >
+      <svg lucideShoppingCart [size]="21"></svg>
+      <span>Punto de venta</span>
+    </a>
+
+    <a
+      routerLink="/sales/history"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      aria-label="Historial de ventas"
+      title="Historial de ventas"
+      (click)="navigated.emit()"
+    >
+      <svg lucideReceiptText [size]="21"></svg>
+      <span>Historial de ventas</span>
+    </a>
+
+  </nav>
+
+
+  <div class="sidebar-footer">
+
+    <div class="sidebar-divider"></div>
+
+    <div class="version-info">
+      <span>Versión de demostración</span>
+      <small>Powered by Tlaki Tech</small>
+    </div>
+
+  </div>
+
+</aside>

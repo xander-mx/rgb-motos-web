@@ -1,0 +1,303 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.barcodes-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Encabezado */
+
+.barcodes-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.barcodes-heading h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-rgb-text);
+}
+
+.barcodes-heading p {
+  margin: 5px 0 0;
+  color: var(--color-rgb-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.barcode-counter {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: var(--color-rgb-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Captura */
+
+.barcode-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.barcode-field label {
+  color: var(--color-rgb-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.barcode-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.barcode-input {
+  display: flex;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.barcode-input svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-rgb-muted);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.barcode-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding-left: 42px;
+  font-variant-numeric: tabular-nums;
+}
+
+.field-help {
+  color: var(--color-rgb-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.field-error {
+  color: #dc2626;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Códigos registrados */
+
+.barcode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.barcode-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-rgb-border);
+  border-radius: 9px;
+  background: var(--color-rgb-surface);
+}
+
+.barcode-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.barcode-information {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+
+.barcode-information strong {
+  color: var(--color-rgb-text);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.barcode-information span {
+  color: var(--color-rgb-muted);
+  font-size: 11px;
+}
+
+/* Eliminar */
+
+.remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #dc2626;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.remove-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.remove-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+
+  .remove-button:not(:disabled):hover {
+    background: #fee2e2;
+  }
+
+}
+
+/* Estado vacío */
+
+.empty-barcodes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 160px;
+  padding: 20px;
+  border: 1px dashed var(--color-rgb-border);
+  border-radius: 9px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.empty-barcodes h4 {
+  margin: 0;
+  color: var(--color-rgb-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.empty-barcodes p {
+  margin: 0;
+  color: var(--color-rgb-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Panel informativo */
+
+.barcode-info-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.barcode-info-panel svg {
+  flex-shrink: 0;
+}
+
+.barcode-info-panel p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+
+  .barcodes-section {
+    gap: 14px;
+  }
+
+  .barcode-entry {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .barcode-entry p-button {
+    width: 100%;
+  }
+
+  .barcode-input input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .barcode-item {
+    padding: 10px;
+    gap: 9px;
+  }
+
+  .barcode-item-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .barcodes-heading {
+    flex-wrap: wrap;
+  }
+
+}
+
+.entry-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (pointer: coarse) {
+
+  .remove-button {
+    width: 44px;
+    height: 44px;
+  }
+
+}

@@ -1,0 +1,155 @@
+<form
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  class="supplier-form"
+  novalidate
+>
+
+  <div class="form-grid">
+
+    <div class="form-field full-width">
+
+      <label for="supplier-name">
+        Nombre comercial <span class="required">*</span>
+      </label>
+
+      <input
+        pInputText
+        id="supplier-name"
+        formControlName="name"
+        placeholder="Ej. Refacciones Roda"
+        maxlength="120"
+        [invalid]="isInvalid('name')"
+        aria-required="true"
+      />
+
+      @if (isInvalid('name')) {
+        <small class="field-error">
+          Ingresa un nombre comercial válido.
+        </small>
+      }
+
+    </div>
+
+    <div class="form-field full-width">
+
+      <label for="supplier-contact">
+        Persona de contacto
+      </label>
+
+      <input
+        pInputText
+        id="supplier-contact"
+        formControlName="contactName"
+        placeholder="Nombre del representante"
+        maxlength="120"
+      />
+
+    </div>
+
+    <div class="form-field">
+
+      <label for="supplier-phone">
+        Teléfono / WhatsApp
+      </label>
+
+      <input
+        pInputText
+        id="supplier-phone"
+        formControlName="phone"
+        type="tel"
+        autocomplete="tel"
+        placeholder="33 0000 0000"
+        maxlength="30"
+      />
+
+    </div>
+
+    <div class="form-field">
+
+      <label for="supplier-email">
+        Correo electrónico
+      </label>
+
+      <input
+        pInputText
+        id="supplier-email"
+        formControlName="email"
+        type="email"
+        autocomplete="email"
+        placeholder="correo@ejemplo.com"
+        maxlength="150"
+        [invalid]="isInvalid('email')"
+      />
+
+      @if (isInvalid('email')) {
+        <small class="field-error">
+          Ingresa un correo electrónico válido.
+        </small>
+      }
+
+    </div>
+
+    <div class="form-field full-width">
+
+      <label for="supplier-notes">
+        Observaciones
+      </label>
+
+      <textarea
+        pTextarea
+        id="supplier-notes"
+        formControlName="notes"
+        placeholder="Información adicional..."
+        rows="4"
+        maxlength="500"
+      ></textarea>
+
+      <small class="character-count">
+        {{ form.controls.notes.value.length }} / 500
+      </small>
+
+    </div>
+
+    <div class="status-field full-width">
+
+      <div>
+        <label for="supplier-active">
+          Proveedor activo
+        </label>
+
+        <p>
+          Disponible para asociar productos.
+        </p>
+      </div>
+
+      <p-toggleswitch
+        inputId="supplier-active"
+        formControlName="active"
+      />
+
+    </div>
+
+  </div>
+
+  <div class="form-actions">
+
+    <p-button
+      label="Cancelar"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="saving()"
+      (onClick)="cancelled.emit()"
+    />
+
+    <p-button
+      type="submit"
+      [label]="supplier() ? 'Guardar cambios' : 'Guardar proveedor'"
+      icon="pi pi-check"
+      [loading]="saving()"
+      [disabled]="saving()"
+    />
+
+  </div>
+
+</form>

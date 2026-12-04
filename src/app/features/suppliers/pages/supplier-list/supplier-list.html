@@ -1,0 +1,447 @@
+<p-toast
+  position="top-right"
+  [breakpoints]="{
+    '767px': {
+      width: 'calc(100% - 24px)',
+      right: '12px',
+      left: '12px'
+    }
+  }"
+/>
+
+<p-confirmdialog
+  [style]="{
+    width: '420px',
+    maxWidth: 'calc(100vw - 32px)'
+  }"
+></p-confirmdialog>
+
+<section class="supplier-page">
+
+  <!-- Encabezado -->
+
+  <div class="page-heading">
+
+    <div>
+      <h1>Proveedores</h1>
+
+      <p>
+        Gestiona tus proveedores de mercancía.
+      </p>
+    </div>
+
+    <p-button
+      label="Nuevo proveedor"
+      icon="pi pi-plus"
+      styleClass="create-button"
+      [disabled]="!service.initialized() || saving()"
+      (onClick)="openCreate()"
+    />
+
+  </div>
+
+  <!-- Indicadores -->
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+
+      <div class="summary-icon neutral">
+        <svg lucideTruck [size]="24"></svg>
+      </div>
+
+      <div>
+        <span>Total proveedores</span>
+        <strong>{{ service.total() }}</strong>
+      </div>
+
+    </div>
+
+    <div class="summary-card">
+
+      <div class="summary-icon success">
+        <svg lucideCircleCheck [size]="24"></svg>
+      </div>
+
+      <div>
+        <span>Activos</span>
+        <strong>{{ service.activeCount() }}</strong>
+      </div>
+
+    </div>
+
+    <div class="summary-card">
+
+      <div class="summary-icon neutral">
+        <svg lucideCircleMinus [size]="24"></svg>
+      </div>
+
+      <div>
+        <span>Inactivos</span>
+        <strong>{{ service.inactiveCount() }}</strong>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Listado -->
+
+  <div class="supplier-panel">
+
+    <div class="table-toolbar">
+
+      <div class="search-field">
+
+        <svg lucideSearch [size]="19"></svg>
+
+        <input
+          pInputText
+          placeholder="Buscar proveedor..."
+          aria-label="Buscar proveedor"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+        />
+
+      </div>
+
+      <p-select
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+        ariaLabel="Filtrar por estado"
+        class="status-select"
+      />
+
+    </div>
+
+    @if (!service.initialized() && !service.loading()) {
+
+      <div class="empty-state">
+        <p>No se pudo cargar el catálogo.</p>
+
+        <p-button
+          label="Reintentar"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="loadSuppliers()"
+        />
+      </div>
+
+    } @else {
+
+      <!-- Tabla para laptop y tablet -->
+
+      <div class="desktop-list">
+
+        <p-table
+          [value]="filteredSuppliers()"
+          [loading]="service.loading()"
+          [paginator]="filteredSuppliers().length > 10"
+          [rows]="10"
+          [rowsPerPageOptions]="[10, 20, 50]"
+          [rowHover]="true"
+          dataKey="id"
+          [tableStyle]="{
+            'min-width': '620px'
+          }"
+          [scrollable]="true"
+        >
+
+          <ng-template #header>
+
+            <tr>
+
+              <th pSortableColumn="name">
+                Proveedor
+                <p-sortIcon field="name" />
+              </th>
+
+              <th>Contacto</th>
+
+              <th>Teléfono</th>
+
+              <th>Estado</th>
+
+              <th>Acciones</th>
+
+            </tr>
+
+          </ng-template>
+
+          <ng-template #body let-supplier>
+
+            <tr>
+
+              <td>
+
+                <div class="supplier-identity">
+
+                  <div class="supplier-icon">
+                    <svg lucideBuildingComplex [size]="20"></svg>
+                  </div>
+
+                  <div class="supplier-information">
+
+                    <strong>{{ supplier.name }}</strong>
+
+                    <small>
+                      {{ supplier.email || 'Sin correo registrado' }}
+                    </small>
+
+                  </div>
+
+                </div>
+
+              </td>
+
+              <td>
+                {{ supplier.contactName || '—' }}
+              </td>
+
+              <td>
+                {{ supplier.phone || '—' }}
+              </td>
+
+              <td>
+
+                <p-tag
+                  [value]="supplier.active ? 'Activo' : 'Inactivo'"
+                  [severity]="supplier.active ? 'success' : 'secondary'"
+                />
+
+              </td>
+
+              <td>
+
+                <div class="row-actions">
+
+                  <button
+                    type="button"
+                    class="action-button action-edit"
+                    title="Editar proveedor"
+                    aria-label="Editar proveedor"
+                    [disabled]="saving()"
+                    (click)="openEdit(supplier)"
+                  >
+                    <svg lucidePencil [size]="18"></svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="action-button"
+                    [class.action-deactivate]="supplier.active"
+                    [class.action-activate]="!supplier.active"
+                    [title]="supplier.active ? 'Desactivar' : 'Activar'"
+                    [attr.aria-label]="supplier.active ? 'Desactivar proveedor' : 'Activar proveedor'"
+                    [disabled]="saving()"
+                    (click)="confirmStatusChange(supplier)"
+                  >
+
+                    @if (supplier.active) {
+                      <svg lucideCircleMinus [size]="19"></svg>
+                    } @else {
+                      <svg lucideCircleCheck [size]="19"></svg>
+                    }
+
+                  </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          </ng-template>
+
+          <ng-template #emptymessage>
+
+            <tr>
+              <td colspan="5">
+
+                <div class="empty-state">
+                  No se encontraron proveedores.
+                </div>
+
+              </td>
+            </tr>
+
+          </ng-template>
+
+        </p-table>
+
+      </div>
+
+      <!-- Tarjetas para celular -->
+
+      <div class="mobile-list">
+
+        @if (service.loading()) {
+
+          <div class="empty-state">
+            Cargando proveedores...
+          </div>
+
+        } @else {
+
+          @for (
+            supplier of filteredSuppliers();
+            track supplier.id
+            ) {
+
+            <article class="mobile-supplier-card">
+
+              <div class="mobile-card-header">
+
+                <div class="supplier-identity">
+
+                  <div class="supplier-icon">
+                    <svg lucideBuildingComplex [size]="20"></svg>
+                  </div>
+
+                  <div class="supplier-information">
+
+                    <strong>{{ supplier.name }}</strong>
+
+                    <small>
+                      {{ supplier.contactName || 'Sin contacto registrado' }}
+                    </small>
+
+                  </div>
+
+                </div>
+
+                <p-tag
+                  [value]="supplier.active ? 'Activo' : 'Inactivo'"
+                  [severity]="supplier.active ? 'success' : 'secondary'"
+                />
+
+              </div>
+
+              <div class="mobile-card-details">
+
+                <div>
+                  <small>Teléfono</small>
+                  <span>{{ supplier.phone || '—' }}</span>
+                </div>
+
+                <div>
+                  <small>Correo electrónico</small>
+                  <span>{{ supplier.email || '—' }}</span>
+                </div>
+
+              </div>
+
+              <div class="mobile-card-actions">
+
+                <p-button
+                  label="Editar"
+                  icon="pi pi-pencil"
+                  severity="info"
+                  [outlined]="true"
+                  [disabled]="saving()"
+                  (onClick)="openEdit(supplier)"
+                />
+
+                <p-button
+                  [label]="supplier.active ? 'Desactivar' : 'Activar'"
+                  [icon]="supplier.active ? 'pi pi-ban' : 'pi pi-check-circle'"
+                  [severity]="supplier.active ? 'warn' : 'success'"
+                  [outlined]="true"
+                  [disabled]="saving()"
+                  (onClick)="confirmStatusChange(supplier)"
+                />
+
+              </div>
+
+            </article>
+
+          } @empty {
+
+            <div class="empty-state">
+              No se encontraron proveedores.
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+    }
+
+    <div class="table-footer">
+
+      Mostrando {{ filteredSuppliers().length }}
+      de {{ service.total() }} proveedores
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- Formulario de registro y edición -->
+
+<p-dialog
+  [visible]="dialogVisible()"
+  (visibleChange)="dialogVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving()"
+  [closeOnEscape]="!saving()"
+  [dismissableMask]="false"
+  [style]="{
+    width: '580px',
+    maxWidth: 'calc(100vw - 32px)'
+  }"
+  [breakpoints]="{
+    '767px': {
+      width: '95vw'
+    }
+  }"
+>
+
+  <ng-template #header>
+
+    <div class="dialog-heading">
+
+      <div class="dialog-heading-icon">
+        <svg lucideTruck [size]="25"></svg>
+      </div>
+
+      <div>
+
+        <h2>
+          {{ selectedSupplier()
+          ? 'Editar proveedor'
+          : 'Nuevo proveedor' }}
+        </h2>
+
+        <p>
+          {{ selectedSupplier()
+          ? 'Actualiza la información del proveedor.'
+          : 'Registra un proveedor de mercancía.' }}
+        </p>
+
+      </div>
+
+    </div>
+
+  </ng-template>
+
+  @if (dialogVisible()) {
+
+    <app-supplier-form
+      [supplier]="selectedSupplier()"
+      [saving]="saving()"
+      (saved)="saveSupplier($event)"
+      (cancelled)="closeDialog()"
+    />
+
+  }
+
+</p-dialog>

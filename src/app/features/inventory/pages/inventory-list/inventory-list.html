@@ -1,0 +1,211 @@
+<section class="inventory-page">
+
+  <!-- Encabezado -->
+
+  <div class="page-heading">
+
+    <div>
+
+      <h1>Inventario</h1>
+
+      <p>
+        Controla las existencias y movimientos de mercancía.
+      </p>
+
+    </div>
+
+    <p-button
+      label="Nuevo movimiento"
+      icon="pi pi-plus"
+      class="create-button"
+      [disabled]="loading() || loadError()"
+      (onClick)="openMovementForm()"
+    />
+
+  </div>
+
+  <!-- Indicadores -->
+
+  <div class="summary-grid">
+
+    <article class="summary-card">
+
+      <div class="summary-icon icon-available">
+        <svg lucidePackage [size]="24"></svg>
+      </div>
+
+      <div class="summary-content">
+
+        <span>Productos disponibles</span>
+
+        <strong>
+          {{ inventoryService.availableCount() }}
+        </strong>
+
+      </div>
+
+    </article>
+
+    <article class="summary-card">
+
+      <div class="summary-icon icon-warning">
+
+        <svg
+          lucideTriangleExclamationPoint
+          [size]="24"
+        ></svg>
+
+      </div>
+
+      <div class="summary-content">
+
+        <span>Stock bajo</span>
+
+        <strong>
+          {{ inventoryService.lowStockCount() }}
+        </strong>
+
+      </div>
+
+    </article>
+
+    <article class="summary-card">
+
+      <div class="summary-icon icon-danger">
+        <svg lucidePackageX [size]="24"></svg>
+      </div>
+
+      <div class="summary-content">
+
+        <span>Sin existencias</span>
+
+        <strong>
+          {{ inventoryService.outOfStockCount() }}
+        </strong>
+
+      </div>
+
+    </article>
+
+    <article class="summary-card">
+
+      <div class="summary-icon icon-movements">
+
+        <svg lucideArrowLeftRight [size]="24"></svg>
+
+      </div>
+
+      <div class="summary-content">
+
+        <span>Movimientos de hoy</span>
+
+        <strong>
+          {{ todayMovementCount() }}
+        </strong>
+
+      </div>
+
+    </article>
+
+  </div>
+
+  <!-- Contenido -->
+
+  @if (loading()) {
+
+    <div class="page-state">
+
+      <i class="pi pi-spin pi-spinner loading-icon"></i>
+
+      <p>Cargando inventario...</p>
+
+    </div>
+
+  } @else if (loadError()) {
+
+    <div class="page-state">
+
+      <svg
+        lucideTriangleExclamationPoint
+        class="error-icon"
+        [size]="36"
+      ></svg>
+
+      <h3>No se pudo cargar el inventario</h3>
+
+      <p>
+        Intenta cargar nuevamente la información.
+      </p>
+
+      <p-button
+        label="Reintentar"
+        icon="pi pi-refresh"
+        (onClick)="loadData()"
+      />
+
+    </div>
+
+  } @else {
+
+    <div class="inventory-panel">
+
+      <p-tabs
+        [value]="activeTab()"
+        (valueChange)="onTabChange($event)"
+        [lazy]="false"
+      >
+
+        <p-tablist>
+
+          <p-tab value="stock">
+
+            <div class="tab-label">
+
+              <svg lucideWarehouse [size]="19"></svg>
+
+              <span>Existencias</span>
+
+            </div>
+
+          </p-tab>
+
+          <p-tab value="movements">
+
+            <div class="tab-label">
+
+              <svg
+                lucideRotateCcwClock
+                [size]="19"
+              ></svg>
+
+              <span>Movimientos</span>
+
+            </div>
+
+          </p-tab>
+
+        </p-tablist>
+
+        <p-tabpanels>
+
+          <p-tabpanel value="stock">
+
+            <app-inventory-stock />
+
+          </p-tabpanel>
+
+          <p-tabpanel value="movements">
+
+            <app-inventory-movements />
+
+          </p-tabpanel>
+
+        </p-tabpanels>
+
+      </p-tabs>
+
+    </div>
+
+  }
+
+</section>

@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.quantity-input {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.quantity-input input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.quantity-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  min-height: 42px;
+  padding: 0;
+  border: 1px solid var(--color-rgb-border);
+  background: #f8fafc;
+  color: var(--color-rgb-text);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.quantity-button i {
+  font-size: 12px;
+}
+
+.quantity-button.decrement {
+  border-radius: 7px 0 0 7px;
+  border-right: 0;
+}
+
+.quantity-button.increment {
+  border-radius: 0 7px 7px 0;
+  border-left: 0;
+}
+
+.quantity-input:has(.quantity-button) input {
+  border-radius: 0;
+}
+
+.quantity-input.invalid input {
+  border-color: var(--color-rgb-primary);
+}
+
+.quantity-button:disabled {
+  color: var(--color-rgb-muted);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.quantity-button:focus-visible {
+  outline: 2px solid var(--color-rgb-primary);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+
+  .quantity-button:not(:disabled):hover {
+    background: #e2e8f0;
+  }
+
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+
+  .quantity-input input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .quantity-button {
+    width: 44px;
+    min-height: 44px;
+  }
+
+}

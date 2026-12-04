@@ -1,0 +1,352 @@
+<section class="compatibilities-section">
+
+  <!-- Formulario de captura -->
+
+  <div
+    class="compatibility-editor"
+    [formGroup]="form"
+  >
+
+    <div class="editor-heading">
+
+      <h3>
+
+        {{ editingId()
+        ? 'Editar compatibilidad'
+        : 'Agregar motocicleta compatible' }}
+
+      </h3>
+
+      <p>
+        Captura la información de la motocicleta.
+      </p>
+
+    </div>
+
+    <fieldset [disabled]="disabled()">
+
+      <div class="compatibility-grid">
+
+        <!-- Marca -->
+
+        <div class="form-field">
+          <label for="motorcycleBrand">
+            Marca de motocicleta
+            <span class="required-mark">*</span>
+          </label>
+
+          <input
+            pInputText
+            id="motorcycleBrand"
+            formControlName="motorcycleBrand"
+            placeholder="Ej. Bajaj"
+            maxlength="100"
+            [invalid]="isInvalid('motorcycleBrand')"
+            (keydown.enter)="onEnter($event)"
+          />
+
+          @if (isInvalid('motorcycleBrand')) {
+            <small class="field-error">
+              Captura una marca válida.
+            </small>
+          }
+
+        </div>
+
+        <!-- Modelo -->
+
+        <div class="form-field">
+          <label for="motorcycleModel">
+            Modelo de motocicleta
+            <span class="required-mark">*</span>
+          </label>
+
+          <input
+            pInputText
+            id="motorcycleModel"
+            formControlName="motorcycleModel"
+            placeholder="Ej. Pulsar NS 200"
+            maxlength="100"
+            [invalid]="isInvalid('motorcycleModel')"
+            (keydown.enter)="onEnter($event)"
+          />
+
+          @if (isInvalid('motorcycleModel')) {
+            <small class="field-error">
+              Captura un modelo válido.
+            </small>
+          }
+        </div>
+
+        <!-- Cilindrada -->
+
+        <div class="form-field">
+          <label for="engineCapacity">
+            Cilindrada
+          </label>
+
+          <p-inputnumber
+            inputId="engineCapacity"
+            formControlName="engineCapacity"
+            placeholder="Ej. 200"
+            suffix=" cc"
+            [min]="1"
+            [maxFractionDigits]="2"
+            [useGrouping]="false"
+            [fluid]="true"
+            [invalid]="isInvalid('engineCapacity')"
+            (keydown.enter)="onEnter($event)"
+          />
+
+        </div>
+
+        <!-- Año inicial -->
+
+        <div class="form-field">
+
+          <label for="yearFrom">
+            Año inicial
+          </label>
+
+          <p-inputnumber
+            inputId="yearFrom"
+            formControlName="yearFrom"
+            placeholder="Ej. 2013"
+            [min]="1900"
+            [max]="maxYear"
+            [maxFractionDigits]="0"
+            [useGrouping]="false"
+            [fluid]="true"
+            [invalid]="isInvalid('yearFrom')"
+            (keydown.enter)="onEnter($event)"
+          />
+
+        </div>
+
+        <!-- Año final -->
+
+        <div class="form-field">
+
+          <label for="yearTo">
+            Año final
+          </label>
+
+          <p-inputnumber
+            inputId="yearTo"
+            formControlName="yearTo"
+            placeholder="Ej. 2023"
+            [min]="1900"
+            [max]="maxYear"
+            [maxFractionDigits]="0"
+            [useGrouping]="false"
+            [fluid]="true"
+            [invalid]="isInvalid('yearTo')"
+            (keydown.enter)="onEnter($event)"
+          />
+
+        </div>
+
+        <!-- Observaciones -->
+
+        <div class="form-field full-width">
+
+          <label for="compatibilityNotes">
+            Observaciones
+          </label>
+
+          <textarea
+            pTextarea
+            id="compatibilityNotes"
+            formControlName="notes"
+            placeholder="Versiones, restricciones o información adicional..."
+            rows="3"
+            maxlength="500"
+          ></textarea>
+
+        </div>
+
+      </div>
+
+    </fieldset>
+
+    @if (error()) {
+
+      <div class="validation-message" role="alert">
+
+        <i class="pi pi-exclamation-circle"></i>
+
+        <span>{{ error() }}</span>
+
+      </div>
+
+    }
+
+    <div class="editor-actions">
+
+      @if (hasPendingChanges()) {
+
+        <p-button
+          type="button"
+          [label]="editingId()
+      ? 'Cancelar edición'
+      : 'Limpiar captura'"
+          severity="secondary"
+          [outlined]="true"
+          [disabled]="disabled()"
+          (onClick)="resetForm()"
+        />
+
+      }
+
+      <p-button
+        type="button"
+        [label]="editingId()
+          ? 'Actualizar compatibilidad'
+          : 'Agregar compatibilidad'"
+        [icon]="editingId()
+          ? 'pi pi-check'
+          : 'pi pi-plus'"
+        [disabled]="disabled()"
+        (onClick)="addCompatibility()"
+      />
+
+    </div>
+
+  </div>
+
+  <!-- Compatibilidades registradas -->
+
+  <div class="list-heading">
+
+    <h3>Motocicletas compatibles</h3>
+
+    <span class="compatibility-counter">
+
+      {{ compatibilities().length }} registradas
+
+    </span>
+
+  </div>
+
+  @if (compatibilities().length > 0) {
+
+    <div class="compatibility-list">
+
+      @for (
+        compatibility of compatibilities();
+        track compatibility.id
+        ) {
+
+        <article
+          class="compatibility-item"
+          [class.editing]="editingId() === compatibility.id"
+        >
+
+          <div class="motorcycle-icon">
+
+            <svg lucideBike [size]="25"></svg>
+
+          </div>
+
+          <div class="motorcycle-information">
+
+            <strong>
+
+              {{ compatibility.motorcycleBrand }}
+              {{ compatibility.motorcycleModel }}
+
+            </strong>
+
+            <div class="motorcycle-details">
+
+              @if (compatibility.engineCapacity !== null) {
+
+                <span>
+                  {{ compatibility.engineCapacity }} cc
+                </span>
+
+                <span class="detail-separator">·</span>
+
+              }
+
+              <span>
+                {{ formatYears(compatibility) }}
+              </span>
+
+            </div>
+
+            @if (compatibility.notes) {
+
+              <p class="compatibility-notes">
+                {{ compatibility.notes }}
+              </p>
+
+            }
+
+          </div>
+
+          <div class="item-actions">
+
+            <button
+              type="button"
+              class="action-button action-edit"
+              title="Editar compatibilidad"
+              aria-label="Editar compatibilidad"
+              [disabled]="disabled()"
+              (click)="editCompatibility(compatibility)"
+            >
+
+              <svg lucidePencil [size]="18"></svg>
+
+            </button>
+
+            <button
+              type="button"
+              class="action-button action-remove"
+              title="Eliminar compatibilidad"
+              aria-label="Eliminar compatibilidad"
+              [disabled]="disabled()"
+              (click)="removeCompatibility(compatibility.id)"
+            >
+
+              <svg lucideTrash [size]="18"></svg>
+            </button>
+          </div>
+        </article>
+
+      }
+
+    </div>
+
+  } @else {
+
+    <div class="empty-compatibilities">
+
+      <div class="empty-icon">
+
+        <svg lucideBike [size]="30"></svg>
+
+      </div>
+
+      <h4>Sin compatibilidades registradas</h4>
+
+      <p>
+        Agrega las motocicletas con las que
+        es compatible esta refacción.
+      </p>
+
+    </div>
+
+  }
+
+  <!-- Información -->
+
+  <div class="compatibility-info">
+    <svg lucideInfo [size]="19"></svg>
+    <p>
+      Si desconoces la cilindrada o los años exactos
+      de compatibilidad, puedes dejar esos campos vacíos.
+    </p>
+  </div>
+
+</section>

@@ -1,0 +1,45 @@
+<header class="app-header">
+
+  <div class="header-left">
+
+    <button
+      type="button"
+      class="menu-button"
+      aria-label="Alternar menú de navegación"
+      (click)="toggleMenu.emit()"
+    >
+      <svg lucideMenu [size]="24"></svg>
+    </button>
+
+    <div class="header-title">
+      {{ pageTitle() }}
+    </div>
+
+  </div>
+
+  <div class="header-right">
+
+    @if (demoConfig.enabled) {
+
+      <span
+        class="demo-label"
+        title="Versión de demostración">
+
+      DEMO
+
+    </span>
+
+    }
+
+    <div class="user-profile">
+      <svg lucideCircleUserRound [size]="30"></svg>
+      <div class="user-info">
+        <span>Usuario demo</span>
+        <small>
+          {{ demoConfig.applicationName }}
+        </small>
+      </div>
+    </div>
+  </div>
+
+</header>

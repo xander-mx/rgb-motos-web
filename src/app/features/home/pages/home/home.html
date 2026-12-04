@@ -1,0 +1,350 @@
+<section class="home-page">
+
+  <div class="welcome-banner">
+
+    <span class="welcome-label">
+  SISTEMA DE GESTIÓN
+
+      @if (demoConfig.enabled) {
+        · PROTOTIPO FUNCIONAL
+      }
+</span>
+
+    <h1>Bienvenido a RGB Motos</h1>
+
+    <p>
+      Administra tus refacciones, inventario
+      y ventas desde un solo lugar.
+    </p>
+
+    @if (demoConfig.enabled) {
+      <div class="welcome-status">
+        <svg lucideCircleCheck [size]="17"></svg>
+        <span>
+          Entorno de demostración · v{{ demoConfig.version }}
+        </span>
+      </div>
+    }
+
+  </div>
+
+  <div class="section-heading">
+    <h2>Accesos rápidos</h2>
+    <p>Selecciona el módulo en el que deseas trabajar.</p>
+  </div>
+
+  <div class="module-grid">
+
+    <a routerLink="/suppliers" class="module-card">
+
+      <div class="module-header">
+        <div class="module-icon">
+          <svg lucideTruck [size]="28"></svg>
+        </div>
+
+        <svg
+          lucideArrowUpRight
+          [size]="20"
+          class="module-arrow"
+        ></svg>
+      </div>
+
+      <h3>Proveedores</h3>
+
+      <p>
+        Registra y administra tus proveedores de mercancía.
+      </p>
+
+    </a>
+
+    <a routerLink="/products" class="module-card">
+
+      <div class="module-header">
+        <div class="module-icon">
+          <svg lucidePackage [size]="28"></svg>
+        </div>
+
+        <svg
+          lucideArrowUpRight
+          [size]="20"
+          class="module-arrow"
+        ></svg>
+      </div>
+
+      <h3>Productos</h3>
+
+      <p>
+        Gestiona tus refacciones, códigos de barras y precios.
+      </p>
+
+    </a>
+
+    <a routerLink="/inventory" class="module-card">
+
+      <div class="module-header">
+        <div class="module-icon">
+          <svg lucideWarehouse [size]="28"></svg>
+        </div>
+
+        <svg
+          lucideArrowUpRight
+          [size]="20"
+          class="module-arrow"
+        ></svg>
+      </div>
+
+      <h3>Inventario</h3>
+
+      <p>
+        Consulta existencias y movimientos de mercancía.
+      </p>
+
+    </a>
+
+    <a routerLink="/sales" class="module-card">
+
+      <div class="module-header">
+        <div class="module-icon">
+          <svg lucideShoppingCart [size]="28"></svg>
+        </div>
+
+        <svg
+          lucideArrowUpRight
+          [size]="20"
+          class="module-arrow"
+        ></svg>
+      </div>
+
+      <h3>Punto de venta</h3>
+
+      <p>
+        Realiza ventas de mostrador y escanea productos.
+      </p>
+
+    </a>
+
+    <a routerLink="/sales/history" class="module-card">
+      <div class="module-header">
+        <div class="module-icon">
+          <svg lucideReceiptText [size]="28"></svg>
+        </div>
+
+        <svg
+          lucideArrowUpRight
+          [size]="20"
+          class="module-arrow"
+        ></svg>
+
+      </div>
+
+      <h3>Historial de ventas</h3>
+      <p>
+        Consulta las ventas registradas, sus importes,
+        métodos de pago y productos vendidos.
+      </p>
+    </a>
+
+  </div>
+
+  @if (demoConfig.enabled) {
+
+    <div class="feedback-notice">
+
+      <svg lucideMessageSquare [size]="24"></svg>
+
+      <div>
+
+        <h3>Ayúdanos a mejorar el sistema</h3>
+
+        <p>
+          Comparte tus observaciones, sugerencias
+          y necesidades para adaptar el sistema
+          a la operación de tu refaccionaria.
+        </p>
+
+        <span class="developer-signature">
+        Desarrollado por {{ demoConfig.developer }}
+      </span>
+
+      </div>
+
+    </div>
+
+
+    @if (demoConfig.enabled) {
+
+      <section class="demo-reset">
+
+        <div class="demo-reset-information">
+
+          <div class="demo-reset-icon">
+
+            <svg lucideDatabase [size]="24"></svg>
+
+          </div>
+
+          <div>
+
+            <h3>Datos de demostración</h3>
+
+            <p>
+              Restaura el catálogo, los proveedores
+              y las existencias originales para
+              comenzar nuevamente tus pruebas.
+            </p>
+
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          pButton
+          severity="danger"
+          [outlined]="true"
+          [disabled]="resetting()"
+          class="demo-reset-button"
+          (click)="requestReset()">
+
+          @if (resetting()) {
+            <i class="pi pi-spin pi-spinner"></i>
+            Restableciendo...
+          } @else {
+            <svg lucideRotateCcw [size]="18"></svg>
+            Restablecer datos demo
+          }
+        </button>
+      </section>
+
+    }
+
+
+  }
+
+  @if (demoConfig.enabled) {
+
+    <div class="demo-notice">
+
+      <svg lucideInfo [size]="22"></svg>
+
+      <div>
+
+        <h3>Versión de demostración</h3>
+
+        <p>
+          Explora las funcionalidades del sistema
+          utilizando datos de prueba.
+          La información se almacena únicamente
+          en este navegador y no se comparte
+          entre dispositivos.
+        </p>
+
+        <p class="demo-warning">
+          No captures datos personales, información
+          comercial confidencial ni operaciones reales.
+        </p>
+
+      </div>
+
+    </div>
+
+  }
+
+</section>
+
+
+<p-confirm-dialog
+  key="reset-demo-data"
+  [closable]="false"
+  [closeOnEscape]="true"
+  [dismissableMask]="false"
+  [blockScroll]="true"
+  defaultFocus="none"
+  [style]="{
+    width: '480px',
+    maxWidth: 'calc(100vw - 24px)'
+  }"
+  (onHide)="resetConfirmationVisible.set(false)">
+
+  <ng-template
+    #headless
+    let-message
+    let-onAccept="onAccept"
+    let-onReject="onReject">
+
+    <div class="reset-dialog">
+
+      <header class="reset-dialog-header">
+
+        <div class="reset-dialog-icon">
+
+          <svg lucideTriangleExclamationPoint></svg>
+
+        </div>
+
+        <div class="reset-dialog-heading">
+
+          <h2>{{ message.header }}</h2>
+
+          <p>{{ message.message }}</p>
+
+        </div>
+
+        <button
+          type="button"
+          class="reset-dialog-close"
+          aria-label="Cerrar confirmación"
+          (click)="onReject()">
+
+          <svg lucideX [size]="18"></svg>
+
+        </button>
+
+      </header>
+
+      <div class="reset-dialog-summary">
+
+        <p>Se restablecerá la siguiente información:</p>
+
+        <ul>
+
+          <li>Productos y proveedores.</li>
+
+          <li>Precios y existencias.</li>
+
+          <li>Ventas y movimientos de inventario.</li>
+
+          <li>Compatibilidades y códigos de barras.</li>
+
+        </ul>
+
+      </div>
+
+      <p class="reset-dialog-warning">
+
+        Esta acción no se puede deshacer.
+
+      </p>
+
+      <div class="reset-dialog-actions">
+
+        <button
+          type="button"
+          pButton
+          severity="secondary"
+          [outlined]="true"
+          (click)="onReject()">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          pButton
+          severity="danger"
+          (click)="onAccept()">
+          Restablecer
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-confirm-dialog>

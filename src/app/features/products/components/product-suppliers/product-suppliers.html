@@ -1,0 +1,439 @@
+<section class="suppliers-section">
+
+  <!-- Editor de proveedores -->
+
+  <div
+    class="supplier-editor"
+    [formGroup]="form"
+  >
+
+    <div class="editor-heading">
+
+      <h3>
+        {{ editingId()
+        ? 'Editar proveedor asociado'
+        : 'Agregar proveedor' }}
+      </h3>
+
+      <p>
+        Captura las condiciones de compra de la refacción.
+      </p>
+
+    </div>
+
+    <fieldset [disabled]="disabled()">
+
+      <div class="supplier-grid">
+
+        <!-- Proveedor -->
+
+        <div class="form-field">
+
+          <label for="productSupplier">
+
+            Proveedor
+            <span class="required-mark">*</span>
+
+          </label>
+
+          <p-select
+            inputId="productSupplier"
+            formControlName="supplierId"
+            [options]="supplierOptions()"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Seleccionar proveedor"
+            [filter]="true"
+            filterPlaceholder="Buscar proveedor"
+            [fluid]="true"
+            [invalid]="isInvalid('supplierId')"
+            emptyMessage="No hay proveedores disponibles"
+          />
+
+          @if (isInvalid('supplierId')) {
+
+            <small class="field-error">
+              Selecciona un proveedor.
+            </small>
+
+          }
+
+        </div>
+
+        <!-- Referencia -->
+
+        <div class="form-field">
+
+          <label for="supplierPartNumber">
+            Referencia del proveedor
+          </label>
+
+          <input
+            pInputText
+            id="supplierPartNumber"
+            formControlName="supplierPartNumber"
+            placeholder="Código comercial"
+            maxlength="100"
+            (keydown.enter)="onEnter($event)"
+          />
+
+          <small class="field-help">
+            Código utilizado para solicitar la mercancía.
+          </small>
+
+        </div>
+
+        <!-- Costo -->
+
+        <div class="form-field">
+
+          <label for="purchaseCost">
+
+            Costo del empaque
+            <span class="required-mark">*</span>
+
+          </label>
+
+          <p-inputnumber
+            inputId="purchaseCost"
+            formControlName="purchaseCost"
+            mode="currency"
+            currency="MXN"
+            locale="es-MX"
+            placeholder="$0.00"
+            [min]="0"
+            [minFractionDigits]="2"
+            [maxFractionDigits]="2"
+            [fluid]="true"
+            [invalid]="isInvalid('purchaseCost')"
+            (keydown.enter)="onEnter($event)"
+          />
+
+          @if (isInvalid('purchaseCost')) {
+
+            <small class="field-error">
+              Captura un costo válido.
+            </small>
+
+          } @else {
+
+            <small class="field-help">
+              Importe de compra del empaque completo.
+            </small>
+
+          }
+
+        </div>
+
+        <!-- Unidades -->
+
+        <div class="form-field">
+
+          <label for="unitsPerPackage">
+
+            Unidades por empaque
+            <span class="required-mark">*</span>
+
+          </label>
+
+          <p-inputnumber
+            inputId="unitsPerPackage"
+            formControlName="unitsPerPackage"
+            [min]="1"
+            [maxFractionDigits]="0"
+            [useGrouping]="false"
+            [fluid]="true"
+            [invalid]="isInvalid('unitsPerPackage')"
+            (keydown.enter)="onEnter($event)"
+          />
+
+          @if (isInvalid('unitsPerPackage')) {
+
+            <small class="field-error">
+              Captura una cantidad válida.
+            </small>
+
+          } @else {
+
+            <small class="field-help">
+              Cantidad de unidades de venta que contiene el empaque.
+            </small>
+
+          }
+
+        </div>
+
+        <!-- Costo calculado -->
+
+        <div class="unit-cost-panel full-width">
+
+          <div>
+
+            <span>Costo por unidad de venta</span>
+
+            <small>
+              Costo del empaque / unidades por empaque
+            </small>
+
+          </div>
+
+          <strong>
+
+            @if (unitCost() !== null) {
+
+              {{ unitCost() | currency:'MXN':'$':'1.2-4' }}
+
+            } @else {
+
+              —
+
+            }
+
+          </strong>
+
+        </div>
+
+        <!-- Observaciones -->
+
+        <div class="form-field full-width">
+
+          <label for="supplierNotes">
+            Observaciones
+          </label>
+
+          <textarea
+            pTextarea
+            id="supplierNotes"
+            formControlName="notes"
+            placeholder="Condiciones de compra o información adicional..."
+            rows="3"
+            maxlength="500"
+          ></textarea>
+
+        </div>
+
+      </div>
+
+    </fieldset>
+
+    @if (error()) {
+
+      <div class="validation-message" role="alert">
+
+        <i class="pi pi-exclamation-circle"></i>
+
+        <span>{{ error() }}</span>
+
+      </div>
+
+    }
+
+    <div class="editor-actions">
+
+      @if (hasPendingChanges()) {
+
+        <p-button
+          type="button"
+          [label]="editingId()
+      ? 'Cancelar edición'
+      : 'Limpiar captura'"
+          severity="secondary"
+          [outlined]="true"
+          [disabled]="disabled()"
+          (onClick)="resetForm()"
+        />
+
+      }
+
+      <p-button
+        type="button"
+        [label]="editingId()
+          ? 'Actualizar proveedor'
+          : 'Agregar proveedor'"
+        [icon]="editingId()
+          ? 'pi pi-check'
+          : 'pi pi-plus'"
+        [disabled]="disabled()"
+        (onClick)="addSupplier()"
+      />
+
+    </div>
+
+  </div>
+
+  <!-- Proveedores registrados -->
+
+  <div class="list-heading">
+
+    <h3>Proveedores del producto</h3>
+
+    <span class="supplier-counter">
+
+      {{ suppliers().length }} asociados
+
+    </span>
+
+  </div>
+
+  @if (suppliers().length > 0) {
+
+    <div class="supplier-list">
+
+      @for (relation of suppliers(); track relation.id) {
+
+        <article
+          class="supplier-item"
+          [class.editing]="editingId() === relation.id"
+        >
+
+          <div class="supplier-item-header">
+
+            <div class="supplier-icon">
+
+              <svg lucideTruck [size]="24"></svg>
+
+            </div>
+
+            <div class="supplier-information">
+
+              <strong>
+                {{ getSupplierName(relation.supplierId) }}
+              </strong>
+
+              <span>
+
+                {{ relation.supplierPartNumber
+              || 'Sin referencia registrada' }}
+
+              </span>
+
+              @if (!isSupplierActive(relation.supplierId)) {
+
+                <p-tag
+                  value="Proveedor inactivo"
+                  severity="warn"
+                />
+
+              }
+
+            </div>
+
+            <div class="item-actions">
+
+              <button
+                type="button"
+                class="action-button action-edit"
+                title="Editar proveedor asociado"
+                aria-label="Editar proveedor asociado"
+                [disabled]="disabled()"
+                (click)="editSupplier(relation)"
+              >
+
+                <svg lucidePencil [size]="18"></svg>
+
+              </button>
+
+              <button
+                type="button"
+                class="action-button action-remove"
+                title="Eliminar asociación"
+                aria-label="Eliminar asociación"
+                [disabled]="disabled()"
+                (click)="removeSupplier(relation.id)"
+              >
+
+                <svg lucideTrash [size]="18"></svg>
+
+              </button>
+
+            </div>
+
+          </div>
+
+          <div class="supplier-cost-grid">
+
+            <div class="cost-detail">
+
+              <span>Costo del empaque</span>
+
+              <strong>
+                {{ relation.purchaseCost
+                | currency:'MXN':'$':'1.2-2' }}
+              </strong>
+
+            </div>
+
+            <div class="cost-detail">
+
+              <span>Unidades por empaque</span>
+
+              <strong>
+                {{ relation.unitsPerPackage }}
+              </strong>
+
+            </div>
+
+            <div class="cost-detail unit-cost-detail">
+
+              <span>Costo unitario</span>
+
+              <strong>
+                {{ getUnitCost(relation)
+                | currency:'MXN':'$':'1.2-4' }}
+              </strong>
+
+            </div>
+
+          </div>
+
+          @if (relation.notes) {
+
+            <p class="supplier-notes">
+              {{ relation.notes }}
+            </p>
+
+          }
+
+        </article>
+
+      }
+
+    </div>
+
+  } @else {
+
+    <div class="empty-suppliers">
+
+      <div class="empty-icon">
+
+        <svg lucideTruck [size]="30"></svg>
+
+      </div>
+
+      <h4>Sin proveedores asociados</h4>
+
+      <p>
+        Agrega los proveedores que suministran esta refacción.
+      </p>
+
+    </div>
+
+  }
+
+  <!-- Información -->
+
+  <div class="supplier-info-panel">
+
+    <svg lucideInfo [size]="19"></svg>
+
+    <p>
+
+      Puedes asociar diferentes proveedores a una misma
+      refacción sin duplicar el producto ni sus existencias.
+      Los costos registrados son referencias de compra.
+
+    </p>
+
+  </div>
+
+</section>

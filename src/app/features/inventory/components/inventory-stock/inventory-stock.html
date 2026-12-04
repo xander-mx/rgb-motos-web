@@ -1,0 +1,446 @@
+<section class="stock-section">
+
+  <!-- Filtros -->
+
+  <div class="stock-toolbar">
+
+    <div class="search-field">
+
+      <svg lucideSearch [size]="19"></svg>
+
+      <input
+        pInputText
+        type="search"
+        aria-label="Buscar existencias"
+        placeholder="Buscar producto, código o ubicación..."
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+
+    </div>
+
+    <div class="filter-group">
+
+      <p-select
+        class="category-select"
+        ariaLabel="Filtrar por categoría"
+        [options]="categoryOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="categoryFilter()"
+        (ngModelChange)="categoryFilter.set($event)"
+      />
+
+      <p-select
+        class="stock-select"
+        ariaLabel="Filtrar por existencias"
+        [options]="stockOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="stockFilter()"
+        (ngModelChange)="stockFilter.set($event)"
+      />
+
+      <p-select
+        class="status-select"
+        ariaLabel="Filtrar por estado"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+      />
+
+      <p-button
+        icon="pi pi-filter-slash"
+        severity="secondary"
+        ariaLabel="Limpiar filtros"
+        title="Limpiar filtros"
+        [outlined]="true"
+        (onClick)="clearFilters()"
+      />
+
+    </div>
+
+  </div>
+
+  @if (filteredStocks().length === 0) {
+
+    <!-- Estado vacío -->
+
+    <div class="empty-state">
+
+      <div class="empty-icon">
+
+        <svg lucidePackage [size]="34"></svg>
+
+      </div>
+
+      @if (total() === 0) {
+
+        <h3>No hay existencias registradas</h3>
+
+        <p>
+          Registra productos para comenzar a administrar
+          el inventario.
+        </p>
+
+      } @else {
+
+        <h3>No se encontraron productos</h3>
+
+        <p>
+          Intenta buscar con otros términos
+          o modifica los filtros.
+        </p>
+
+        <p-button
+          label="Limpiar filtros"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="clearFilters()"
+        />
+
+      }
+
+    </div>
+
+  } @else {
+
+    <!-- Tabla de escritorio -->
+
+    <div class="desktop-table">
+
+      <p-table
+        [value]="filteredStocks()"
+        dataKey="product.id"
+        [paginator]="filteredStocks().length > 10"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [scrollable]="true"
+        [tableStyle]="{ 'min-width': '920px' }"
+      >
+
+        <ng-template #header>
+
+          <tr>
+            <th pSortableColumn="product.name">
+              Producto
+              <p-sortIcon field="product.name" />
+            </th>
+            <th>Categoría</th>
+            <th pSortableColumn="inventory.quantity">
+              Existencia
+              <p-sortIcon field="inventory.quantity" />
+            </th>
+            <th>Stock mínimo</th>
+            <th>Ubicación</th>
+            <th>Disponibilidad</th>
+            <th class="actions-column">Acciones</th>
+          </tr>
+
+        </ng-template>
+
+        <ng-template #body let-stock>
+
+          <tr>
+            <!-- Producto -->
+            <td>
+              <div class="product-cell">
+                <div class="product-avatar">
+                  <svg lucidePackage [size]="22"></svg>
+                </div>
+                <div class="product-information">
+                  <strong>{{ stock.product.name }}</strong>
+                  <span class="product-brand">
+                    {{ stock.product.brand }}
+                    @if (
+                      stock.product.brand &&
+                      stock.product.model
+                      ) {
+                      ·
+                    }
+                    {{ stock.product.model }}
+                  </span>
+
+                  <span class="product-sku">
+                    {{ stock.product.sku }}
+                  </span>
+
+                  @if (!stock.product.active) {
+                    <p-tag
+                      value="Inactivo"
+                      severity="secondary"
+                    />
+                  }
+                </div>
+              </div>
+            </td>
+
+            <!-- Categoría -->
+
+            <td>
+              <span class="category-name">
+                {{ getCategoryName(stock) }}
+              </span>
+            </td>
+
+            <!-- Existencia -->
+
+            <td>
+              <div class="quantity-cell">
+                <strong
+                  [class.quantity-low]="stock.status === 'low'"
+                  [class.quantity-out]="stock.status === 'out'"
+                >
+                  {{ stock.inventory.quantity | number:'1.0-3' }}
+                </strong>
+                <small>
+                  {{ getUnitLabel(stock) }}
+                </small>
+              </div>
+            </td>
+
+            <!-- Stock mínimo -->
+
+            <td>
+              {{ stock.inventory.minimumStock | number:'1.0-3' }}
+            </td>
+
+            <!-- Ubicación -->
+
+            <td>
+              <span class="location-label">
+                {{ stock.inventory.location || 'Sin ubicación' }}
+              </span>
+            </td>
+
+            <!-- Disponibilidad -->
+
+            <td>
+              <p-tag
+                [value]="getStockLabel(stock)"
+                [severity]="getStockSeverity(stock)"
+              />
+            </td>
+
+            <!-- Acciones -->
+
+            <td>
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="action-button action-movement"
+                  title="Registrar movimiento"
+                  aria-label="Registrar movimiento"
+                  (click)="openMovement(stock)"
+                >
+                  <svg lucidePlus [size]="20"></svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="action-button action-history"
+                  title="Consultar Kardex"
+                  [attr.aria-label]="'Consultar Kardex de ' + stock.product.name"
+                  (click)="openKardex(stock)"
+                >
+                  <svg
+                    lucideRotateCcwClock
+                    [size]="19"
+                  ></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <!-- Tarjetas móviles -->
+
+    <div class="mobile-list">
+
+      @for (
+        stock of filteredStocks();
+        track stock.product.id
+        ) {
+
+        <article class="stock-card">
+
+          <div class="stock-card-heading">
+
+            <div class="product-avatar">
+
+              <svg lucidePackage [size]="23"></svg>
+
+            </div>
+
+            <div class="product-information">
+
+              <strong>{{ stock.product.name }}</strong>
+
+              <span class="product-brand">
+
+                {{ stock.product.brand }}
+
+                @if (
+                  stock.product.brand &&
+                  stock.product.model
+                  ) {
+                  ·
+                }
+
+                {{ stock.product.model }}
+
+              </span>
+
+              <span class="product-sku">
+
+                {{ stock.product.sku }}
+
+              </span>
+
+              @if (!stock.product.active) {
+
+                <p-tag
+                  value="Inactivo"
+                  severity="secondary"
+                />
+
+              }
+
+            </div>
+
+            <p-tag
+              [value]="getStockLabel(stock)"
+              [severity]="getStockSeverity(stock)"
+            />
+
+          </div>
+
+          <div class="mobile-category">
+
+            {{ getCategoryName(stock) }}
+
+          </div>
+
+          <div class="stock-card-details">
+
+            <div class="stock-detail">
+
+              <span>Existencia actual</span>
+
+              <strong
+                class="mobile-quantity"
+                [class.quantity-low]="stock.status === 'low'"
+                [class.quantity-out]="stock.status === 'out'"
+              >
+
+                {{ stock.inventory.quantity | number:'1.0-3' }}
+
+              </strong>
+
+              <small>
+                {{ getUnitLabel(stock) }}
+              </small>
+
+            </div>
+
+            <div class="stock-detail">
+
+              <span>Stock mínimo</span>
+
+              <strong>
+
+                {{ stock.inventory.minimumStock | number:'1.0-3' }}
+
+              </strong>
+
+              <small>
+                {{ getUnitLabel(stock) }}
+              </small>
+
+            </div>
+
+            <div class="stock-detail location-detail">
+
+              <span>Ubicación física</span>
+
+              <strong>
+
+                {{ stock.inventory.location || 'Sin ubicación' }}
+
+              </strong>
+
+            </div>
+
+          </div>
+
+          <div class="stock-card-actions">
+
+            <p-button
+              type="button"
+              label="Movimiento"
+              icon="pi pi-plus"
+              severity="success"
+              [outlined]="true"
+              (onClick)="openMovement(stock)"
+            />
+
+            <p-button
+              type="button"
+              label="Kardex"
+              icon="pi pi-history"
+              severity="info"
+              [outlined]="true"
+              (onClick)="openKardex(stock)"
+            />
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- Pie del listado -->
+
+  <div class="stock-footer">
+    Mostrando {{ filteredStocks().length }}
+    de {{ total() }} productos
+  </div>
+</section>
+
+<p-dialog
+  header="Kardex del producto"
+  [visible]="kardexVisible()"
+  (visibleChange)="onKardexVisibleChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [blockScroll]="true"
+  [style]="{
+    width: '1080px',
+    maxWidth: 'calc(100vw - 24px)'
+  }"
+  [contentStyle]="{
+    maxHeight: '72dvh',
+    overflow: 'auto'
+  }"
+>
+
+  @if (selectedProductId(); as productId) {
+    <app-inventory-kardex
+      [productId]="productId"
+    />
+  }
+
+  <ng-template #footer>
+    <p-button
+      label="Cerrar"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="onKardexVisibleChange(false)"
+    />
+
+  </ng-template>
+</p-dialog>

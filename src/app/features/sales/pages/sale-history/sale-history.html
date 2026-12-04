@@ -1,0 +1,854 @@
+
+<section class="sale-history-page">
+
+  <!-- Encabezado -->
+
+  <header class="page-heading">
+
+    <div>
+
+      <h1>Historial de ventas</h1>
+
+      <p>
+        Consulta y seguimiento de las ventas registradas.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      pButton
+      class="go-pos-button"
+      (click)="goToPos()">
+
+      <i class="pi pi-shopping-cart"
+         aria-hidden="true"></i>
+
+      Punto de venta
+
+    </button>
+
+  </header>
+
+  @if (loading()) {
+
+    <div class="page-state" role="status">
+
+      <i class="pi pi-spin pi-spinner"></i>
+
+      <p>Cargando historial de ventas...</p>
+
+    </div>
+
+  } @else if (loadError(); as error) {
+
+    <div class="page-state" role="alert">
+
+      <i class="pi pi-exclamation-circle"></i>
+
+      <h3>No se pudo cargar el historial</h3>
+
+      <p>{{ error }}</p>
+
+      <button
+        type="button"
+        pButton
+        severity="secondary"
+        [outlined]="true"
+        (click)="loadData()">
+
+        Reintentar
+
+      </button>
+
+    </div>
+
+  } @else {
+
+    <!-- Indicadores del día -->
+
+    <div class="summary-grid">
+
+      <article class="summary-card">
+
+        <div class="summary-heading">
+
+          <span>Ventas de hoy</span>
+
+          <div class="summary-icon sales-icon">
+            <i class="pi pi-receipt"></i>
+          </div>
+
+        </div>
+
+        <strong>
+          {{ todaySummary().saleCount }}
+        </strong>
+
+        <small>Operaciones completadas</small>
+
+      </article>
+
+      <article class="summary-card">
+
+        <div class="summary-heading">
+
+          <span>Ingresos de hoy</span>
+
+          <div class="summary-icon revenue-icon">
+            <i class="pi pi-wallet"></i>
+          </div>
+
+        </div>
+
+        <strong class="revenue-value">
+
+          {{ todaySummary().totalRevenue
+          | currency:'MXN':'$':'1.2-2' }}
+
+        </strong>
+
+        <small>Importe de ventas registradas</small>
+
+      </article>
+
+      <article class="summary-card">
+
+        <div class="summary-heading">
+
+          <span>Ticket promedio de hoy</span>
+
+          <div class="summary-icon average-icon">
+            <i class="pi pi-chart-bar"></i>
+          </div>
+
+        </div>
+
+        <strong>
+
+          {{ todaySummary().averageTicket
+          | currency:'MXN':'$':'1.2-2' }}
+
+        </strong>
+
+        <small>Importe promedio por venta</small>
+
+      </article>
+
+      <article class="summary-card">
+
+        <div class="summary-heading">
+
+          <span>Partidas vendidas hoy</span>
+
+          <div class="summary-icon items-icon">
+            <i class="pi pi-box"></i>
+          </div>
+
+        </div>
+
+        <strong>
+
+          {{ todaySummary().itemCount }}
+
+        </strong>
+
+        <small>Renglones de venta</small>
+
+      </article>
+
+    </div>
+
+    <!-- Panel de historial -->
+
+    <section class="history-panel">
+
+      <header class="history-heading">
+
+        <div>
+
+          <h2>Ventas registradas</h2>
+
+          <p>{{ totalSales() }} ventas en el historial</p>
+
+        </div>
+
+        <span class="result-count">
+
+          {{ totalRecords() }} resultados
+
+        </span>
+
+      </header>
+
+      <!-- Búsqueda y filtros -->
+
+      <div class="history-filters">
+
+        <div class="search-field">
+
+          <i class="pi pi-search"
+             aria-hidden="true"></i>
+
+          <input
+            type="text"
+            pInputText
+            aria-label="Buscar ventas"
+            placeholder="Buscar folio, producto, SKU o referencia..."
+            [ngModel]="query()"
+            (ngModelChange)="updateQuery($event)"
+          />
+
+          @if (query()) {
+
+            <button
+              type="button"
+              class="clear-search-button"
+              aria-label="Limpiar búsqueda"
+              (click)="updateQuery('')">
+
+              <i class="pi pi-times"></i>
+
+            </button>
+
+          }
+
+        </div>
+
+        <p-select
+          class="date-select"
+          ariaLabel="Filtrar por fecha"
+          [options]="dateOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="dateFilter()"
+          (ngModelChange)="updateDateFilter($event)"
+        />
+
+        <p-select
+          class="payment-select"
+          ariaLabel="Filtrar método de pago"
+          [options]="paymentOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="paymentMethod()"
+          (ngModelChange)="updatePaymentMethod($event)"
+        />
+
+        <button
+          type="button"
+          pButton
+          severity="secondary"
+          [outlined]="true"
+          class="clear-filters-button"
+          [disabled]="activeFilterCount() === 0"
+          (click)="clearFilters()">
+
+          <i class="pi pi-filter-slash"
+             aria-hidden="true"></i>
+
+          Limpiar
+
+        </button>
+
+        @if (dateFilter() === 'custom') {
+
+          <div class="custom-date-range">
+
+            <div class="date-field">
+
+              <label for="sale-date-from">
+                Fecha inicial
+              </label>
+
+              <input
+                id="sale-date-from"
+                type="date"
+                pInputText
+                [ngModel]="dateFrom()"
+                (ngModelChange)="updateDateFrom($event)"
+              />
+
+            </div>
+
+            <div class="date-field">
+
+              <label for="sale-date-to">
+                Fecha final
+              </label>
+
+              <input
+                id="sale-date-to"
+                type="date"
+                pInputText
+                [attr.min]="dateFrom() || null"
+                [ngModel]="dateTo()"
+                (ngModelChange)="updateDateTo($event)"
+              />
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+      @if (dateRangeError(); as error) {
+
+        <div class="filter-message">
+
+          <i class="pi pi-calendar"></i>
+
+          <span>{{ error }}</span>
+
+        </div>
+
+      } @else {
+
+        @if (totalRecords() === 0) {
+
+          <!-- Estado vacío -->
+
+          <div class="empty-state">
+
+            <div class="empty-icon">
+              <i class="pi pi-receipt"></i>
+            </div>
+
+            @if (totalSales() === 0) {
+
+              <h3>No hay ventas registradas</h3>
+
+              <p>
+                Las ventas aparecerán aquí después
+                de completar un cobro.
+              </p>
+
+              <button
+                type="button"
+                pButton
+                (click)="goToPos()">
+
+                Ir al punto de venta
+
+              </button>
+
+            } @else {
+
+              <h3>No se encontraron ventas</h3>
+
+              <p>
+                Modifica los filtros o realiza
+                una nueva búsqueda.
+              </p>
+
+              <button
+                type="button"
+                pButton
+                severity="secondary"
+                [outlined]="true"
+                (click)="clearFilters()">
+
+                Limpiar filtros
+
+              </button>
+
+            }
+
+          </div>
+
+        } @else {
+
+          <!-- Tabla de escritorio -->
+
+          <div class="desktop-table">
+
+            <table class="sales-table">
+
+              <thead>
+
+              <tr>
+
+                <th>Folio</th>
+
+                <th>Fecha y hora</th>
+
+                <th>Método de pago</th>
+
+                <th class="numeric-column">
+                  Partidas
+                </th>
+
+                <th class="numeric-column">
+                  Total
+                </th>
+
+                <th>Estado</th>
+
+                <th class="actions-column">
+                  Acciones
+                </th>
+
+              </tr>
+
+              </thead>
+
+              <tbody>
+
+                @for (
+                  sale of paginatedSales();
+                  track sale.id
+                  ) {
+
+                  <tr>
+
+                    <td>
+
+                      <strong class="sale-folio">
+
+                        {{ sale.folio }}
+
+                      </strong>
+
+                    </td>
+
+                    <td>
+
+                      <div class="date-cell">
+
+                        <strong>
+
+                          {{ sale.createdAt
+                          | date:'dd/MM/yyyy' }}
+
+                        </strong>
+
+                        <span>
+
+                          {{ sale.createdAt
+                          | date:'HH:mm' }}
+
+                        </span>
+
+                      </div>
+
+                    </td>
+
+                    <td>
+
+                      <span class="payment-label">
+
+                        <i
+                          [class]="getPaymentIcon(
+                            sale.payment.method
+                          )">
+                        </i>
+
+                        {{ getPaymentLabel(
+                        sale.payment.method
+                      ) }}
+
+                      </span>
+
+                    </td>
+
+                    <td class="numeric-column">
+
+                      {{ sale.details.length }}
+
+                    </td>
+
+                    <td class="numeric-column">
+
+                      <strong class="sale-total">
+
+                        {{ sale.total
+                        | currency:'MXN':'$':'1.2-2' }}
+
+                      </strong>
+
+                    </td>
+
+                    <td>
+
+                      <p-tag
+                        value="Completada"
+                        severity="success"
+                      />
+
+                    </td>
+
+                    <td class="actions-column">
+
+                      <button
+                        type="button"
+                        class="view-sale-button"
+                        title="Consultar detalle"
+                        [attr.aria-label]="'Consultar venta ' + sale.folio"
+                        (click)="viewSale(sale)">
+
+                        <i class="pi pi-eye"></i>
+
+                      </button>
+
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <!-- Tarjetas móviles -->
+
+          <div class="mobile-list">
+
+            @for (
+              sale of paginatedSales();
+              track sale.id
+              ) {
+
+              <article class="sale-card">
+
+                <div class="sale-card-heading">
+
+                  <div class="sale-card-information">
+
+                    <strong>{{ sale.folio }}</strong>
+
+                    <span>
+
+                      {{ sale.createdAt
+                      | date:'dd/MM/yyyy HH:mm' }}
+
+                    </span>
+
+                  </div>
+
+                  <p-tag
+                    value="Completada"
+                    severity="success"
+                  />
+
+                </div>
+
+                <div class="sale-card-values">
+
+                  <div>
+
+                    <span>Método de pago</span>
+
+                    <strong class="payment-label">
+
+                      <i
+                        [class]="getPaymentIcon(
+                          sale.payment.method
+                        )">
+                      </i>
+
+                      {{ getPaymentLabel(
+                      sale.payment.method
+                    ) }}
+
+                    </strong>
+
+                  </div>
+
+                  <div>
+
+                    <span>Partidas</span>
+
+                    <strong>
+
+                      {{ sale.details.length }}
+
+                    </strong>
+
+                  </div>
+
+                </div>
+
+                <div class="sale-card-total">
+
+                  <span>Total de venta</span>
+
+                  <strong>
+
+                    {{ sale.total
+                    | currency:'MXN':'$':'1.2-2' }}
+
+                  </strong>
+
+                </div>
+
+                <button
+                  type="button"
+                  pButton
+                  severity="secondary"
+                  [outlined]="true"
+                  class="mobile-detail-button"
+                  (click)="viewSale(sale)">
+
+                  <i class="pi pi-eye"></i>
+
+                  Ver detalle
+
+                </button>
+
+              </article>
+
+            }
+
+          </div>
+
+        }
+
+        <!-- Resumen de todas las ventas filtradas -->
+
+        <div class="filtered-summary">
+
+          <div class="filtered-summary-heading">
+
+            <h3>Resumen de resultados</h3>
+
+            <span>
+
+              {{ filteredSummary().saleCount }}
+              ventas
+
+            </span>
+
+          </div>
+
+          <div class="payment-summary-grid">
+
+            <div class="payment-summary-item">
+
+              <span>
+
+                <i class="pi pi-money-bill"></i>
+
+                Efectivo
+
+              </span>
+
+              <strong>
+
+                {{ filteredSummary().cashRevenue
+                | currency:'MXN':'$':'1.2-2' }}
+
+              </strong>
+
+            </div>
+
+            <div class="payment-summary-item">
+
+              <span>
+
+                <i class="pi pi-credit-card"></i>
+
+                Tarjeta
+
+              </span>
+
+              <strong>
+
+                {{ filteredSummary().cardRevenue
+                | currency:'MXN':'$':'1.2-2' }}
+
+              </strong>
+
+            </div>
+
+            <div class="payment-summary-item">
+
+              <span>
+
+                <i class="pi pi-building-columns"></i>
+
+                Transferencia
+
+              </span>
+
+              <strong>
+
+                {{ filteredSummary().transferRevenue
+                | currency:'MXN':'$':'1.2-2' }}
+
+              </strong>
+
+            </div>
+
+            <div class="payment-summary-item total-revenue">
+
+              <span>Total de resultados</span>
+
+              <strong>
+
+                {{ filteredSummary().totalRevenue
+                | currency:'MXN':'$':'1.2-2' }}
+
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Paginación compartida -->
+
+        @if (totalRecords() > 0) {
+
+          <footer class="history-pagination">
+
+            <div class="page-size">
+
+              <label for="sale-page-size">
+                Mostrar
+              </label>
+
+              <select
+                id="sale-page-size"
+                [ngModel]="pageSize()"
+                (ngModelChange)="updatePageSize($event)">
+
+                @for (size of pageSizes; track size) {
+
+                  <option [ngValue]="size">
+
+                    {{ size }}
+
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+            <span class="pagination-information">
+
+              {{ firstRecord() }}–{{ lastRecord() }}
+              de {{ totalRecords() }} ventas
+
+            </span>
+
+            <div class="pagination-controls">
+
+              <button
+                type="button"
+                aria-label="Página anterior"
+                [disabled]="currentPage() === 0"
+                (click)="previousPage()">
+
+                <i class="pi pi-chevron-left"></i>
+
+              </button>
+
+              <span>
+
+                {{ currentPage() + 1 }}
+                de {{ totalPages() }}
+
+              </span>
+
+              <button
+                type="button"
+                aria-label="Página siguiente"
+                [disabled]="currentPage() >= totalPages() - 1"
+                (click)="nextPage()">
+
+                <i class="pi pi-chevron-right"></i>
+
+              </button>
+
+            </div>
+
+          </footer>
+
+        }
+
+      }
+
+    </section>
+
+  }
+
+</section>
+
+
+<p-dialog
+  header="Detalle de venta"
+  [visible]="detailsVisible()"
+  (visibleChange)="onDetailsVisibleChange($event)"
+  (onHide)="onDetailsHidden()"
+  [modal]="true"
+  [closable]="true"
+  [closeOnEscape]="true"
+  [dismissableMask]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [blockScroll]="true"
+  appendTo="body"
+  [style]="{
+    width: '820px',
+    maxWidth: 'calc(100vw - 24px)'
+  }"
+  [contentStyle]="{
+    'max-height': '72dvh',
+    'overflow-y': 'auto'
+  }">
+
+  <ng-template #header>
+
+    <div class="details-dialog-heading">
+
+      <div class="details-dialog-icon">
+
+        <i class="pi pi-receipt"
+           aria-hidden="true"></i>
+
+      </div>
+
+      <div>
+
+        <h2>Detalle de venta</h2>
+
+        <p>
+
+          Información de la operación registrada
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </ng-template>
+
+  @if (selectedSale(); as sale) {
+
+    <app-sale-details [sale]="sale" />
+
+  }
+
+  <ng-template #footer>
+
+    <div class="details-dialog-actions">
+      <button
+        type="button"
+        pButton
+        (click)="closeDetails()">
+        Cerrar
+      </button>
+    </div>
+
+  </ng-template>
+
+</p-dialog>

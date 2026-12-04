@@ -1,0 +1,55 @@
+<div
+  class="app-layout"
+  [class.pos-mode]="isPosPage()">
+
+  <div class="desktop-sidebar">
+
+    <app-sidebar
+      [collapsed]="sidebarCollapsed()"
+    />
+
+  </div>
+
+  <div class="app-content">
+
+    <app-header
+      [pageTitle]="pageTitle()"
+      (toggleMenu)="toggleMenu()"
+    />
+
+    <main class="main-content">
+
+      <router-outlet />
+
+    </main>
+
+    @if (!isPosPage()) {
+      <footer class="app-footer">
+        RGB Motos · Desarrollado por Tlaki Tech
+      </footer>
+    }
+
+  </div>
+
+</div>
+
+<p-drawer
+  header="Menú de navegación"
+  position="left"
+  [visible]="mobileMenuVisible()"
+  (visibleChange)="mobileMenuVisible.set($event)"
+  [modal]="true"
+  [dismissible]="true"
+  [blockScroll]="true"
+  [style]="{
+    width: 'min(280px, 90vw)'
+  }"
+  styleClass="rgb-mobile-drawer"
+>
+
+  <app-sidebar
+    [drawerMode]="true"
+    (navigated)="mobileMenuVisible.set(false)"
+  />
+
+</p-drawer>

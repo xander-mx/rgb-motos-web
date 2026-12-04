@@ -1,0 +1,459 @@
+
+<section class="sale-details">
+
+  <!-- Información general -->
+
+  <div class="sale-information">
+
+    <div class="sale-information-heading">
+
+      <strong class="sale-folio">
+
+        {{ sale().folio }}
+
+      </strong>
+
+      <p-tag
+        value="Completada"
+        severity="success"
+      />
+
+    </div>
+
+    <div class="information-grid">
+
+      <div class="information-field">
+
+        <span>Fecha y hora</span>
+
+        <strong>
+
+          {{ sale().createdAt
+          | date:'dd/MM/yyyy HH:mm' }}
+
+        </strong>
+
+      </div>
+
+      <div class="information-field">
+
+        <span>Método de pago</span>
+
+        <strong class="payment-method">
+
+          @switch (sale().payment.method) {
+
+            @case ('cash') {
+
+              <i class="pi pi-money-bill"
+                 aria-hidden="true"></i>
+
+            }
+
+            @case ('card') {
+
+              <i class="pi pi-credit-card"
+                 aria-hidden="true"></i>
+
+            }
+
+            @case ('transfer') {
+
+              <i class="pi pi-building-columns"
+                 aria-hidden="true"></i>
+
+            }
+
+          }
+
+          {{ paymentLabel() }}
+
+        </strong>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Partidas -->
+
+  <section class="sale-products">
+
+    <header class="section-heading">
+
+      <h3>Productos vendidos</h3>
+
+      <span>{{ itemCount() }} partidas</span>
+
+    </header>
+
+    <!-- Tabla de escritorio -->
+
+    <div class="desktop-products">
+
+      <table class="products-table">
+
+        <thead>
+
+        <tr>
+
+          <th>Producto</th>
+
+          <th class="numeric-column">
+            Cantidad
+          </th>
+
+          <th class="numeric-column">
+            Precio unitario
+          </th>
+
+          <th class="numeric-column">
+            Importe
+          </th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+          @for (
+            detail of sale().details;
+            track detail.id
+            ) {
+
+            <tr>
+
+              <td>
+
+                <div class="product-information">
+
+                  <strong>
+
+                    {{ detail.productName }}
+
+                  </strong>
+
+                  <span>{{ detail.sku }}</span>
+
+                </div>
+
+              </td>
+
+              <td class="numeric-column">
+
+                <div class="quantity-information">
+
+                  <strong>
+
+                    {{ detail.quantity | number:'1.0-3' }}
+
+                  </strong>
+
+                  <span>
+
+                    {{ getUnitLabel(detail.unit) }}
+
+                  </span>
+
+                </div>
+
+              </td>
+
+              <td class="numeric-column">
+
+                {{ detail.unitPrice
+                | currency:'MXN':'$':'1.2-2' }}
+
+              </td>
+
+              <td class="numeric-column">
+
+                <strong>
+
+                  {{ detail.subtotal
+                  | currency:'MXN':'$':'1.2-2' }}
+
+                </strong>
+
+              </td>
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Partidas móviles -->
+
+    <div class="mobile-products">
+
+      @for (
+        detail of sale().details;
+        track detail.id
+        ) {
+
+        <article class="product-card">
+
+          <div class="product-information">
+
+            <strong>
+
+              {{ detail.productName }}
+
+            </strong>
+
+            <span>{{ detail.sku }}</span>
+
+          </div>
+
+          <div class="product-card-values">
+
+            <div>
+
+              <span>Cantidad</span>
+
+              <strong>
+
+                {{ detail.quantity | number:'1.0-3' }}
+
+              </strong>
+
+              <small>
+
+                {{ getUnitLabel(detail.unit) }}
+
+              </small>
+
+            </div>
+
+            <div>
+
+              <span>Precio unitario</span>
+
+              <strong>
+
+                {{ detail.unitPrice
+                | currency:'MXN':'$':'1.2-2' }}
+
+              </strong>
+
+            </div>
+
+            <div class="card-subtotal">
+
+              <span>Importe</span>
+
+              <strong>
+
+                {{ detail.subtotal
+                | currency:'MXN':'$':'1.2-2' }}
+
+              </strong>
+
+            </div>
+
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+  </section>
+
+  <!-- Resumen monetario -->
+
+  <section class="sale-totals">
+
+    <div class="total-row">
+
+      <span>Subtotal</span>
+
+      <strong>
+
+        {{ sale().subtotal
+        | currency:'MXN':'$':'1.2-2' }}
+
+      </strong>
+
+    </div>
+
+    <div class="total-row grand-total">
+
+      <span>Total de venta</span>
+
+      <strong>
+
+        {{ sale().total
+        | currency:'MXN':'$':'1.2-2' }}
+
+      </strong>
+
+    </div>
+
+    <div class="payment-information">
+
+      @if (sale().payment.method === 'cash') {
+
+        <div class="total-row">
+
+          <span>Efectivo recibido</span>
+
+          <strong>
+
+            {{ sale().payment.receivedAmount
+            | currency:'MXN':'$':'1.2-2' }}
+
+          </strong>
+
+        </div>
+
+        <div class="total-row change-row">
+
+          <span>Cambio</span>
+
+          <strong>
+
+            {{ sale().payment.change
+            | currency:'MXN':'$':'1.2-2' }}
+
+          </strong>
+
+        </div>
+
+      } @else {
+
+        <div class="total-row">
+
+          <span>Importe pagado</span>
+
+          <strong>
+
+            {{ sale().payment.amount
+            | currency:'MXN':'$':'1.2-2' }}
+
+          </strong>
+
+        </div>
+
+        <div class="total-row reference-row">
+
+          <span>Referencia de pago</span>
+
+          <strong>
+
+            {{ sale().payment.reference || '—' }}
+
+          </strong>
+
+        </div>
+
+      }
+
+    </div>
+
+  </section>
+
+  <!-- Observaciones -->
+
+  <section class="sale-notes">
+
+    <header class="section-heading">
+
+      <h3>Observaciones</h3>
+
+    </header>
+
+    @if (sale().notes) {
+
+      <p class="notes-content">
+
+        {{ sale().notes }}
+
+      </p>
+
+    } @else {
+
+      <p class="empty-notes">
+
+        Sin observaciones registradas.
+
+      </p>
+
+    }
+
+  </section>
+
+  <!-- Movimiento de inventario -->
+
+  @if (movement(); as inventoryMovement) {
+
+    <div class="movement-information">
+
+      <div class="movement-icon">
+
+        <i class="pi pi-box"
+           aria-hidden="true"></i>
+
+      </div>
+
+      <div class="movement-content">
+
+        <strong>Movimiento de inventario</strong>
+
+        <span>
+
+          Salida por venta ·
+          {{ inventoryMovement.reference }}
+
+        </span>
+
+        <small>
+
+          {{ inventoryMovement.details.length }}
+          productos afectados
+
+        </small>
+
+      </div>
+
+      <i class="pi pi-check-circle movement-check"
+         aria-hidden="true"></i>
+
+    </div>
+
+  } @else {
+
+    <div class="movement-warning" role="alert">
+
+      <i class="pi pi-exclamation-triangle"></i>
+
+      <div>
+
+        <strong>
+
+          Movimiento de inventario no encontrado
+
+        </strong>
+
+        <p>
+
+          No se pudo recuperar el movimiento
+          asociado a esta venta.
+
+        </p>
+
+      </div>
+
+    </div>
+
+  }
+
+</section>
